@@ -1,0 +1,19 @@
+{
+    "scripts": {
+        "lint": {
+            "PHP Version": ["php", "-v"],
+            "PHPStan Version": ["./vendor/bin/phpstan", "-V"],
+            "PHPStan": ["./vendor/bin/phpstan", "analyse", "--memory-limit=4G", "-v"],
+            "Pest Version": ["./vendor/bin/pest", "--version"],
+            "Pest": ["./vendor/bin/pest"]
+        },
+        "fix": {
+            "PHP Version": ["php", "-v"],
+            "PHPStan Version": ["./vendor/bin/phpstan", "-V"],
+            "PHPStan": ["./vendor/bin/phpstan", "analyse", "--memory-limit=4G", "-v"],
+            "Pest Version": ["./vendor/bin/pest", "--version"],
+            "Pest": ["./vendor/bin/pest"]
+        }
+    },
+    "processTimeout": 240
+}
