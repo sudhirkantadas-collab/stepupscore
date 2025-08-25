@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -10,12 +11,32 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('first_name');
+            $table->string('last_name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+            $table->string('user_role');
+            $table->string('employee_code');
+            $table->string('department');
+            $table->string('designation');
+            $table->string('mobile_number');
+            $table->date('date_of_birth');
+            $table->string('gender');
+            $table->string('aadhaar_number');
+            $table->string('pan_number');
+            $table->string('state');
+            $table->string('city');
+            $table->text('address');
             $table->string('password');
+            $table->tinyInteger('status')->default(UserStatus::ACTIVE->value)->comment('1 => ACTIVE, 2 => SUSPENDED');
             $table->rememberToken();
-            $table->timestamps();
+
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+            $table->softDeletes();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

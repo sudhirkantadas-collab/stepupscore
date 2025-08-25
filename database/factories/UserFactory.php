@@ -2,6 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\Department;
+use App\Enums\Designation;
+use App\Enums\Gender;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -24,11 +28,24 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'user_role' => fake()->randomElement(UserRole::class),
+            'employee_code' => fake()->unique()->bothify('EMP-######'),
+            'department' => fake()->randomElement(Department::class),
+            'designation' => fake()->randomElement(Designation::class),
+            'mobile_number' => fake()->phoneNumber(),
+            'date_of_birth' => fake()->date(),
+            'gender' => fake()->randomElement(Gender::class),
+            'aadhaar_number' => fake()->unique()->numerify('############'),
+            'pan_number' => fake()->unique()->bothify('?????####?'),
+            'state' => fake()->state(),
+            'city' => fake()->city(),
+            'address' => fake()->address(),
         ];
     }
 
