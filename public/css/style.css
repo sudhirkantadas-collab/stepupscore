@@ -1,0 +1,476 @@
+/* Basic Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Poppins", sans-serif;
+}
+
+/* Header and Navigation Bar */
+header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e7e7e7;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+}
+
+/* Logo */
+.navbar-logo a {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #333;
+    text-decoration: none;
+}
+
+/* Dropdown Menu */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+}
+
+main {
+    padding: 2rem;
+}
+
+audio,
+canvas,
+embed,
+iframe,
+img,
+object,
+svg,
+video {
+    display: block;
+    vertical-align: middle;
+}
+
+img {
+    border-style: none;
+}
+
+img,
+video {
+    height: auto;
+    max-width: 100%;
+}
+
+.w-full {
+    width: 100%;
+}
+
+/* Custom background color to match the image */
+.navbar-custom {
+    background-color: #fef9c3;
+}
+
+/* Styling for the navigation links */
+.navbar-custom .navbar-nav .nav-link {
+    color: #333;
+    font-weight: 500;
+    margin: 0 0.5rem;
+}
+
+/* Custom style for the login button */
+.btn-login {
+    background-color: rgb(234 179 8);
+    color: white;
+    font-weight: bold;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+}
+
+.btn-login:hover {
+    background-color: #e0b33a;
+    color: #000;
+}
+
+/* Align icon and text vertically */
+.nav-link svg,
+.nav-link i {
+    /* ================== START OF UPDATE (Add this line) ================== */
+    display: inline-block;
+    /* This fixes the icon alignment issue */
+    /* ================== END OF UPDATE ================== */
+    vertical-align: text-bottom;
+}
+
+@media (min-width: 992px) {
+    .navbar-nav .dropdown:hover .dropdown-menu {
+        display: block;
+        margin-top: 0;
+    }
+}
+
+/* Styling for the "How it works" section */
+.how-it-works-section {
+    background-color: #fff;
+    /* White background for this section */
+}
+
+.savings-title {
+    color: #f5c542;
+    /* Bright yellow for the title */
+}
+
+.savings-card {
+    background-color: #1a2a6c;
+    /* Dark blue background */
+    color: #fff;
+    border: 1px solid #1a2a6c;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.savings-card .text-highlight {
+    color: #f5c542;
+    /* Highlight color for text inside the card */
+}
+
+.btn-learn-more {
+    background-color: #f5c542;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    border: none;
+}
+
+.btn-learn-more:hover {
+    background-color: #e0b33a;
+    color: #000;
+}
+
+/* Styling for the features grid section */
+.features-grid-section {
+    background-color: #1a2a6c;
+    /* Dark blue background for the whole section */
+    color: #fff;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+
+.features-grid-section .section-title {
+    color: #f5c542;
+    /* Yellow heading */
+}
+
+/* The card that holds the feature content */
+.feature-card {
+    background-color: #2a3a7c;
+    /* Lighter blue for the card */
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    /* Essential for positioning the icon */
+    margin-top: 2.5rem;
+    /* Make space for the icon to overlap */
+    height: 100%;
+    /* Ensures cards in the same row are equal height */
+}
+
+/* The yellow circle icon that overlaps the card */
+.feature-card-icon {
+    position: absolute;
+    top: -30px;
+    /* Pulls the icon up to overlap */
+    right: 20px;
+    /* Positions it to the right */
+    width: 60px;
+    height: 60px;
+    background-color: #f5c542;
+    /* Yellow circle */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    /* Bootstrap Icon size */
+    color: #1a2a6c;
+    /* Icon color (dark blue) */
+    font-weight: bold;
+}
+
+.feature-card h5 {
+    font-weight: 700;
+}
+
+/* The "Click for more info" link */
+.feature-card-link {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: opacity 0.3s ease;
+}
+
+.feature-card-link:hover {
+    color: #fff;
+    opacity: 0.8;
+}
+
+/* --- Responsive Styles for "How it works" Section --- */
+@media (max-width: 991.98px) {
+    .how-it-works-section .savings-title {
+        font-size: 2.5rem;
+    }
+
+    .how-it-works-section .savings-card {
+        text-align: center;
+    }
+}
+
+.features-grid-section {
+    background-color: #1a2a6c;
+}
+
+
+
+
+
+
+/* footer top section */
+:root {
+  --navy-blue: #19255E; /* A deep blue, sampled from your image's background */
+  --gold-yellow: #FFC72C; /* The vibrant yellow for the highlighted text */
+}
+
+/* 2. Main Container Styling */
+.bg-navy-blue {
+  background-color: #1e3a8a;
+}
+
+.text-gold-yellow {
+  color: var(--gold-yellow);
+}
+
+.w-full.bg-navy-blue h5 {
+  font-family: 'Inter', sans-serif; /* A modern, bold font choice */
+  letter-spacing: 0.05em; /* Adds a little space between letters */
+}
+
+.w-full.bg-navy-blue p {
+  font-family: 'Inter', sans-serif;
+  color: #E5E7EB; /* A slightly softer white (like Tailwind's gray-200) */
+}
+
+.footer-top{
+    padding-top:3rem;
+    height:272px;
+}
+.store-button {
+  display: inline-block;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease; /* Smooth hover effect */
+}
+
+.store-button:hover {
+  transform: scale(1.05); /* Slightly enlarges the button on hover */
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+}
+
+.store-button img {
+  height: 52px; 
+  width: auto; /* Allow width to adjust automatically to maintain aspect ratio */
+}
+
+
+.flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.justify-center { justify-content: center; }
+.items-center { align-items: center; }
+.gap-4 { gap: 1rem; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+
+
+
+/* --- Main Footer Styling --- */
+.main-footer {
+    background-color: #020617;
+    /* Equivalent to Tailwind's 'bg-slate-950' */
+    color: #adb5bd;
+}
+
+.main-footer .footer-logo img {
+    height: 64px;
+}
+
+.main-footer .footer-heading {
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.main-footer .footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+.main-footer .footer-links a {
+    color: #adb5bd;
+    text-decoration: none;
+    line-height: 2.2;
+    transition: color 0.3s ease;
+}
+
+.main-footer .footer-links a:hover {
+    color: #f5c542;
+    /* Yellow hover color */
+}
+
+.main-footer .contact-info-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.main-footer .contact-info-item i {
+    color: #f5c542;
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+}
+
+.main-footer .social-icons a {
+    color: #adb5bd;
+    font-size: 1.3rem;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.main-footer .social-icons a:hover {
+    color: #f5c542;
+}
+
+/* Custom Styles */
+
+.faq-section {
+    background-color: rgb(254 252 232); /* Light cream background from image */
+    padding: 80px 0;
+}
+
+.faq-header h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #343a40;
+}
+
+.faq-header p {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #f0ad4e; /* Gold color from image */
+    text-transform: uppercase;
+}
+
+/* Accordion Customization */
+.custom-accordion .accordion-item {
+    background-color: #1c2951; /* Dark blue from image */
+    border: none;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+
+.custom-accordion .accordion-button {
+    color: #ffffff;
+    font-weight: 600;
+    background-color: transparent;
+    border-radius: 12px !important;
+    padding: 1.25rem 1.5rem;
+}
+
+/* Style for the button when it's not collapsed (i.e., the content is shown) */
+.custom-accordion .accordion-button:not(.collapsed) {
+    box-shadow: none;
+}
+
+/* Remove the ugly focus box-shadow */
+.custom-accordion .accordion-button:focus {
+    box-shadow: none;
+    border-color: rgba(0, 0, 0, 0.125);
+}
+
+/* Customizing the accordion icon color */
+.custom-accordion .accordion-button::after {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23ffffff'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+}
+
+/* The body of the accordion item */
+.custom-accordion .accordion-body {
+    color: #e0e0e0;
+    padding: 0 1.5rem 1.25rem;
+}
+
+/* Custom Styles */
+
+.digital-gold-section {
+    background-color: #eaf2ff; /* Light blue background from the image */
+    padding: 80px 0;
+}
+
+.info-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    padding: 50px 40px;
+    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.4);
+    text-align: center;
+}
+
+.info-card .card-subtitle {
+    color: #1c2951; /* Dark blue color */
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.info-card .card-main-text {
+    font-size: 2rem;
+    color: #212529; /* Standard dark text color */
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+/* Highlighting classes */
+.text-highlight-blue {
+    color: #1c2951; /* Dark blue */
+    font-weight: 700;
+}
+
+.text-highlight-gold {
+    color: #e6a800; /* Rich gold color */
+    font-weight: 700;
+}
+
+.text-highlight-green {
+    color: #28a745; /* Green for purity */
+    font-weight: 700;
+}
+
+/* Responsive font size */
+@media (max-width: 768px) {
+    .info-card .card-main-text {
+        font-size: 1.4rem;
+    }
+    .info-card {
+        padding: 40px 25px;
+    }
+}
