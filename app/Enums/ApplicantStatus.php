@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use BackedEnum;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
 {
@@ -16,19 +18,19 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
     case APPOINTMENT_LETTER_SENT = 'appointment_letter_sent';
     case REJECTED = 'rejected';
 
-    public function getLabel(): ?string
+    public function getColor(): string|array|null
     {
         return match ($this) {
-            self::INITIATED => 'Initiated',
-            self::OFFERED => 'Offer Letter Sent',
-            self::APPROVED => 'Approved',
-            self::JOINING_LETTER_SENT => 'Joining Letter Sent',
-            self::APPOINTMENT_LETTER_SENT => 'Appointment Letter Sent',
-            self::REJECTED => 'Rejected',
+            self::INITIATED => 'success',
+            self::OFFERED => 'info',
+            self::APPROVED => 'success',
+            self::JOINING_LETTER_SENT => 'info',
+            self::APPOINTMENT_LETTER_SENT => 'info',
+            self::REJECTED => 'danger',
         };
     }
 
-    public function getIcon(): ?Heroicon
+    public function getIcon(): string|BackedEnum|null
     {
         return match ($this) {
             self::INITIATED => Heroicon::CheckCircle,
@@ -40,15 +42,15 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getColor(): string|array|null
+    public function getLabel(): string|Htmlable|null
     {
         return match ($this) {
-            self::INITIATED => 'success',
-            self::OFFERED => 'info',
-            self::APPROVED => 'success',
-            self::JOINING_LETTER_SENT => 'info',
-            self::APPOINTMENT_LETTER_SENT => 'info',
-            self::REJECTED => 'danger',
+            self::INITIATED => 'Initiated',
+            self::OFFERED => 'Offer Letter Sent',
+            self::APPROVED => 'Approved',
+            self::JOINING_LETTER_SENT => 'Joining Letter Sent',
+            self::APPOINTMENT_LETTER_SENT => 'Appointment Letter Sent',
+            self::REJECTED => 'Rejected',
         };
     }
 }

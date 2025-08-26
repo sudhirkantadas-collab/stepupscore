@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             'last_name' => 'Admin',
             'email' => 'admin@swissgold.app',
             'password' => 'password',
-            'user_role' => UserRole::Admin,
+            'user_role' => UserRole::ADMIN,
         ]);
     }
 }

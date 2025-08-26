@@ -2,31 +2,45 @@
 
 namespace App\Enums;
 
+use BackedEnum;
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
-enum UserRole: string implements HasColor, HasLabel
+enum UserRole: string implements HasColor, HasIcon, HasLabel
 {
-    case Admin = 'admin';
-    case Agent = 'agent';
+    case ADMIN = 'admin';
+    case AGENT = 'agent';
     case HR = 'hr';
     case EMPLOYEE = 'employee';
 
-    public function getColor(): string
+    public function getColor(): string|array|null
     {
         return match ($this) {
-            self::Admin => 'red',
-            self::Agent => 'blue',
-            self::HR => 'green',
-            self::EMPLOYEE => 'yellow',
+            self::ADMIN => 'danger',
+            self::AGENT => 'primary',
+            self::HR => 'success',
+            self::EMPLOYEE => 'info',
         };
     }
 
-    public function getLabel(): string
+    public function getIcon(): string|BackedEnum|null
     {
         return match ($this) {
-            self::Admin => 'Administrator',
-            self::Agent => 'Agent',
+            self::ADMIN => Heroicon::User,
+            self::AGENT => Heroicon::User,
+            self::HR => Heroicon::User,
+            self::EMPLOYEE => Heroicon::User,
+        };
+    }
+
+    public function getLabel(): string|Htmlable|null
+    {
+        return match ($this) {
+            self::ADMIN => 'Administrator',
+            self::AGENT => 'Agent',
             self::HR => 'HR',
             self::EMPLOYEE => 'Employee',
         };

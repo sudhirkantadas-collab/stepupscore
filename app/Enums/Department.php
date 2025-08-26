@@ -2,25 +2,38 @@
 
 namespace App\Enums;
 
+use BackedEnum;
 use Filament\Support\Contracts\HasColor;
+use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
-enum Department: string implements HasColor, HasLabel
+enum Department: string implements HasColor, HasIcon, HasLabel
 {
     case SALES = 'sales';
     case MANAGEMENT = 'management';
     case SUPPORT = 'support';
 
-    public function getColor(): string
+    public function getColor(): string|array|null
     {
         return match ($this) {
-            self::SALES => 'blue',
-            self::MANAGEMENT => 'green',
-            self::SUPPORT => 'yellow',
+            self::SALES => 'info',
+            self::MANAGEMENT => 'success',
+            self::SUPPORT => 'primary',
         };
     }
 
-    public function getLabel(): string
+    public function getIcon(): string|BackedEnum|null
+    {
+        return match ($this) {
+            self::SALES => Heroicon::Briefcase,
+            self::MANAGEMENT => Heroicon::Cog8Tooth,
+            self::SUPPORT => Heroicon::UserGroup,
+        };
+    }
+
+    public function getLabel(): string|Htmlable|null
     {
         return match ($this) {
             self::SALES => 'Sales',

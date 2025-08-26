@@ -75,4 +75,24 @@ class User extends Authenticatable implements HasName
         return $this->getFullNameAttribute();
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->user_role === UserRole::ADMIN;
+    }
+
+    public function isHR(): bool
+    {
+        return $this->user_role === UserRole::HR;
+    }
+
+    public function isAgent(): bool
+    {
+        return $this->user_role === UserRole::AGENT;
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->user_role === UserRole::EMPLOYEE;
+    }
+
 }

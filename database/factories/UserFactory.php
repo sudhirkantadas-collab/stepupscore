@@ -42,7 +42,7 @@ class UserFactory extends Factory
             'date_of_birth' => fake()->date(),
             'gender' => fake()->randomElement(Gender::class),
             'aadhaar_number' => fake()->unique()->numerify('############'),
-            'pan_number' => fake()->unique()->bothify('?????####?'),
+            'pan_number' => Str::upper(fake()->unique()->bothify('?????####?')), // capital letters
             'state' => fake()->state(),
             'city' => fake()->city(),
             'address' => fake()->address(),

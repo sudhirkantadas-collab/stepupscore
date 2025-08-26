@@ -2,59 +2,231 @@
 
 namespace App\Filament\Resources\Users;
 
-use App\Filament\Resources\Users\Pages\CreateUser;
-use App\Filament\Resources\Users\Pages\EditUser;
-use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Resources\Users\Pages\ViewUser;
-use App\Filament\Resources\Users\Schemas\UserForm;
-use App\Filament\Resources\Users\Schemas\UserInfolist;
-use App\Filament\Resources\Users\Tables\UsersTable;
+use App\Enums\Department;
+use App\Enums\Designation;
+use App\Enums\Gender;
+use App\Enums\NavigationGroup;
+use App\Enums\UserRole;
+use App\Filament\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::UserGroup;
+
+    protected static ?string $navigationLabel = 'User Setup';
+
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::SETUP;
 
     protected static ?string $recordTitleAttribute = 'full_name';
 
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['first_name', 'last_name', 'email'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var User $record */
+        return [
+            'E' => $record->email,
+            'M' => $record->mobile_number,
+        ];
+    }
+
     public static function form(Schema $schema): Schema
     {
-        return UserForm::configure($schema);
+        return $schema
+            ->components([
+                TextInput::make('first_name')
+                    ->required(),
+                TextInput::make('last_name')
+                    ->required(),
+                TextInput::make('email')
+                    ->label('Email address')
+                    ->email()
+                    ->required(),
+                Select::make('user_role')
+                    ->options(UserRole::class)
+                    ->required()
+                    ->native(false),
+                TextInput::make('employee_code')
+                    ->required(),
+                Select::make('department')
+                    ->options(Department::class)
+                    ->required()
+                    ->native(false),
+                Select::make('designation')
+                    ->options(Designation::class)
+                    ->required()
+                    ->native(false),
+                TextInput::make('mobile_number')
+                    ->required(),
+                DatePicker::make('date_of_birth')
+                    ->required(),
+                Select::make('gender')
+                    ->options(Gender::class)
+                    ->required()
+                    ->native(false),
+                TextInput::make('aadhaar_number')
+                    ->required(),
+                TextInput::make('pan_number')
+                    ->required(),
+                TextInput::make('state')
+                    ->required(),
+                TextInput::make('city')
+                    ->required(),
+                Textarea::make('address')
+                    ->required()
+                    ->columnSpanFull(),
+            ]);
     }
 
     public static function infolist(Schema $schema): Schema
     {
-        return UserInfolist::configure($schema);
+        return $schema
+            ->components([
+                TextEntry::make('full_name'),
+                TextEntry::make('email')
+                    ->label('Email address')
+                    ->icon(Heroicon::Envelope),
+                TextEntry::make('user_role')
+                    ->badge(),
+                TextEntry::make('employee_code'),
+                TextEntry::make('department')
+                    ->badge(),
+                TextEntry::make('designation')
+                    ->badge(),
+                TextEntry::make('mobile_number'),
+                TextEntry::make('date_of_birth')
+                    ->date(),
+                TextEntry::make('gender')
+                    ->badge(),
+                TextEntry::make('aadhaar_number'),
+                TextEntry::make('pan_number'),
+                TextEntry::make('state'),
+                TextEntry::make('city'),
+                TextEntry::make('status')
+                    ->badge(),
+                TextEntry::make('creator.full_name')
+                    ->label('Created By'),
+                TextEntry::make('created_at')
+                    ->dateTime(),
+                TextEntry::make('editor.full_name')
+                    ->label('Updated By'),
+                TextEntry::make('updated_at')
+                    ->dateTime(),
+            ]);
     }
 
     public static function table(Table $table): Table
     {
-        return UsersTable::configure($table);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+        return $table
+            ->recordTitleAttribute('full_name')
+            ->columns([
+                TextColumn::make('full_name')
+                    ->sortable(['first_name', 'last_name'])
+                    ->searchable(['first_name', 'last_name']),
+                TextColumn::make('email')
+                    ->label('Email address')
+                    ->sortable()
+                    ->searchable(),
+                TextColumn::make('mobile_number')
+                    ->searchable(),
+                TextColumn::make('user_role')
+                    ->badge()
+                    ->sortable(),
+                TextColumn::make('employee_code')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('department')
+                    ->sortable()
+                    ->badge(),
+                TextColumn::make('designation')
+                    ->sortable()
+                    ->badge(),
+                TextColumn::make('date_of_birth')
+                    ->date()
+                    ->sortable(),
+                TextColumn::make('gender')
+                    ->sortable()
+                    ->badge(),
+                TextColumn::make('aadhaar_number')
+                    ->searchable(),
+                TextColumn::make('pan_number')
+                    ->searchable(),
+                TextColumn::make('state')
+                    ->searchable(),
+                TextColumn::make('city')
+                    ->searchable(),
+                TextColumn::make('status')
+                    ->badge()
+                    ->sortable(),
+                TextColumn::make('creator.full_name')
+                    ->label('Created By')
+                    ->sortable(['first_name', 'last_name'])
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('editor.full_name')
+                    ->label('Updated By')
+                    ->sortable(['first_name', 'last_name'])
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->dateTime()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                TrashedFilter::make(),
+            ])
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make()
+                        ->slideOver(),
+                    EditAction::make()
+                        ->slideOver(),
+                    // DeleteAction::make(),
+                    // ForceDeleteAction::make(),
+                    // RestoreAction::make(),
+                ]),
+            ]);
+            // ->toolbarActions([
+            //     BulkActionGroup::make([
+            //         DeleteBulkAction::make(),
+            //         ForceDeleteBulkAction::make(),
+            //         RestoreBulkAction::make(),
+            //     ]),
+            // ]);
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => ListUsers::route('/'),
-            'create' => CreateUser::route('/create'),
-            'view' => ViewUser::route('/{record}'),
-            'edit' => EditUser::route('/{record}/edit'),
+            'index' => ManageUsers::route('/'),
         ];
     }
 
