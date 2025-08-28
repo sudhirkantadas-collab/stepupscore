@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ApplicantStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -24,7 +25,7 @@ return new class extends Migration
             $table->text('address');
             $table->date('date_of_joining')->nullable();
             $table->decimal('salary', 12, 2)->nullable();
-            $table->string('status');
+            $table->string('status')->default(ApplicantStatus::INITIATED);
 
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();

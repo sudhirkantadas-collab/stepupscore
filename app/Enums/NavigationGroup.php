@@ -8,11 +8,13 @@ use Filament\Support\Contracts\HasLabel;
 enum NavigationGroup implements HasLabel
 {
     case SETUP;
+    case HRMS;
 
     public function getLabel(): string
     {
         return match ($this) {
-            self::SETUP => 'Setup'
+            self::SETUP => 'Setup',
+            self::HRMS => 'HRMS',
         };
     }
 

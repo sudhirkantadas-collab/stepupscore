@@ -22,6 +22,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -200,9 +201,9 @@ class UserResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                TrashedFilter::make(),
-            ])
+            // ->filters([
+            //     TrashedFilter::make(),
+            // ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()
@@ -213,7 +214,7 @@ class UserResource extends Resource
                     // ForceDeleteAction::make(),
                     // RestoreAction::make(),
                 ]),
-            ]);
+            ], position: RecordActionsPosition::BeforeColumns);
             // ->toolbarActions([
             //     BulkActionGroup::make([
             //         DeleteBulkAction::make(),
