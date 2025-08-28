@@ -13,7 +13,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
 {
     case INITIATED = 'initiated';
     case OFFERED = 'offered';
-    case APPROVED = 'approved';
+    case ACCEPTED = 'accepted';
     case JOINING_LETTER_SENT = 'joining_letter_sent';
     case APPOINTMENT_LETTER_SENT = 'appointment_letter_sent';
     case REJECTED = 'rejected';
@@ -23,7 +23,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::INITIATED => 'success',
             self::OFFERED => 'info',
-            self::APPROVED => 'success',
+            self::ACCEPTED => 'success',
             self::JOINING_LETTER_SENT => 'info',
             self::APPOINTMENT_LETTER_SENT => 'info',
             self::REJECTED => 'danger',
@@ -35,7 +35,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::INITIATED => Heroicon::CheckCircle,
             self::OFFERED => Heroicon::PaperAirplane,
-            self::APPROVED => Heroicon::CheckCircle,
+            self::ACCEPTED => Heroicon::CheckCircle,
             self::JOINING_LETTER_SENT => Heroicon::PaperAirplane,
             self::APPOINTMENT_LETTER_SENT => Heroicon::PaperAirplane,
             self::REJECTED => Heroicon::XCircle,
@@ -47,7 +47,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::INITIATED => 'Initiated',
             self::OFFERED => 'Offer Letter Sent',
-            self::APPROVED => 'Approved',
+            self::ACCEPTED => 'Offer Accepted',
             self::JOINING_LETTER_SENT => 'Joining Letter Sent',
             self::APPOINTMENT_LETTER_SENT => 'Appointment Letter Sent',
             self::REJECTED => 'Rejected',

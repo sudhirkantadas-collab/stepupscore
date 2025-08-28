@@ -13,6 +13,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ExportBulkAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
@@ -35,6 +36,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 class ApplicantResource extends Resource
@@ -186,9 +189,6 @@ class ApplicantResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            // ->filters([
-            //     TrashedFilter::make(),
-            // ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()
@@ -203,12 +203,14 @@ class ApplicantResource extends Resource
                         ->modalWidth(Width::TwoExtraLarge)
                         ->modalIcon(ApplicantStatus::OFFERED->getIcon())
                         ->modalIconColor(ApplicantStatus::OFFERED->getColor())
-                        ->requiresConfirmation()
+                        ->modalDescription('Are you sure you\'d like to send the offer letter? This cannot be undone.')
                         ->fillForm(fn(Applicant $record): array => [
                             'branch_name' => $record->branch_name,
                             'city' => $record->city,
                             'state' => $record->state,
                             'location' => $record->location,
+                            'date_of_joining' => $record->date_of_joining,
+                            'salary' => $record->salary,
                         ])
                         ->slideOver()
                         ->schema([
@@ -232,7 +234,9 @@ class ApplicantResource extends Resource
                                         ->required(),
                                     TextInput::make('salary')
                                         ->required()
-                                        ->numeric(),
+                                        ->numeric()
+                                        ->live()
+                                        ->helperText(fn (?string $state): ?string => $state !== NULL ? Str::ucwords(Number::spell($state, 'en-IN')) : null),
                                 ])
                         ])
                         ->action(function (Model $record, array $data): void {
@@ -246,18 +250,99 @@ class ApplicantResource extends Resource
                                 'status' => ApplicantStatus::OFFERED,
                             ]);
                         }),
-                    // DeleteAction::make(),
-                    // ForceDeleteAction::make(),
-                    // RestoreAction::make(),
+                    Action::make('offer_accepted')
+                        ->visible(fn (Model $record) => $record->status === ApplicantStatus::OFFERED)
+                        ->icon(ApplicantStatus::ACCEPTED->getIcon())
+                        ->color(ApplicantStatus::ACCEPTED->getColor())
+                        ->label('Offer Accepted')
+                        ->requiresConfirmation()
+                        ->modalDescription('Are you sure you\'d like to change status to Offer Accepted? This cannot be undone.')
+                        ->action(function (Model $record): void {
+                            $record->update([
+                                'status' => ApplicantStatus::ACCEPTED,
+                            ]);
+                        }),
+                    Action::make('offer_rejected')
+                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::OFFERED)
+                        ->icon(ApplicantStatus::REJECTED->getIcon())
+                        ->color(ApplicantStatus::REJECTED->getColor())
+                        ->label('Offer Rejected')
+                        ->requiresConfirmation()
+                        ->modalDescription('Are you sure you\'d like to change status to Offer Rejected? This cannot be undone.')
+                        ->action(function (Model $record): void {
+                            $record->update([
+                                'status' => ApplicantStatus::REJECTED,
+                            ]);
+                        }),
+                    Action::make('send_joining_letter')
+                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::ACCEPTED)
+                        ->icon(ApplicantStatus::JOINING_LETTER_SENT->getIcon())
+                        ->color(ApplicantStatus::JOINING_LETTER_SENT->getColor())
+                        ->label('Send Joining Letter')
+                        ->requiresConfirmation()
+                        ->modalDescription('Are you sure you\'d like to send the joining letter? This cannot be undone.')
+                        ->action(function (Model $record): void {
+                            $record->update([
+                                'status' => ApplicantStatus::JOINING_LETTER_SENT,
+                            ]);
+                        }),
+                    Action::make('send_appointment_letter')
+                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::JOINING_LETTER_SENT)
+                        ->icon(ApplicantStatus::APPOINTMENT_LETTER_SENT->getIcon())
+                        ->color(ApplicantStatus::APPOINTMENT_LETTER_SENT->getColor())
+                        ->label('Send Appointment Letter')
+                        ->modalWidth(Width::TwoExtraLarge)
+                        ->modalIcon(ApplicantStatus::APPOINTMENT_LETTER_SENT->getIcon())
+                        ->modalIconColor(ApplicantStatus::APPOINTMENT_LETTER_SENT->getColor())
+                        ->modalDescription('Are you sure you\'d like to send the appointment letter? This cannot be undone.')
+                        ->fillForm(fn(Applicant $record): array => [
+                            'branch_name' => $record->branch_name,
+                            'city' => $record->city,
+                            'state' => $record->state,
+                            'location' => $record->location,
+                            'date_of_joining' => $record->date_of_joining,
+                            'salary' => $record->salary,
+                        ])
+                        ->slideOver()
+                        ->schema([
+                            Grid::make(2)
+                                ->columns([
+                                    'sm' => 1,
+                                    'xl' => 2,
+                                ])
+                                ->schema([
+                                    TextEntry::make('applicant_code'),
+                                    TextEntry::make('applicant_name'),
+                                    TextInput::make('branch_name')
+                                        ->required(),
+                                    TextInput::make('city')
+                                        ->required(),
+                                    TextInput::make('state')
+                                        ->required(),
+                                    TextInput::make('location')
+                                        ->required(),
+                                    DatePicker::make('date_of_joining')
+                                        ->required(),
+                                    TextInput::make('salary')
+                                        ->required()
+                                        ->numeric()
+                                        ->live()
+                                        ->helperText(fn(?string $state): ?string => $state !== NULL ? Str::ucwords(Number::spell($state, 'en-IN')) : null),
+                                ])
+                        ])
+                        ->action(function (Model $record, array $data): void {
+                            $record->update([
+                                'branch_name' => $data['branch_name'],
+                                'city' => $data['city'],
+                                'state' => $data['state'],
+                                'location' => $data['location'],
+                                'date_of_joining' => $data['date_of_joining'] ?? null,
+                                'salary' => $data['salary'] ?? null,
+                                'status' => ApplicantStatus::APPOINTMENT_LETTER_SENT,
+                            ]);
+                        }),
                 ])
             ]);
-        // ->toolbarActions([
-        //     BulkActionGroup::make([
-        //         DeleteBulkAction::make(),
-        //         ForceDeleteBulkAction::make(),
-        //         RestoreBulkAction::make(),
-        //     ]),
-        // ]);
     }
 
     public static function getPages(): array

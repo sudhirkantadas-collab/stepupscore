@@ -91,9 +91,14 @@ class UserResource extends Resource
                     ->required()
                     ->native(false),
                 TextInput::make('aadhaar_number')
-                    ->required(),
+                    ->required()
+                    ->mask('9999-9999-9999')
+                    ->stripCharacters('-')
+                    ->regex('/^[2-9]{1}[0-9]{3}\s?[0-9]{4}\s?[0-9]{4}$/'),
                 TextInput::make('pan_number')
-                    ->required(),
+                    ->required()
+                    ->autocapitalize('characters')
+                    ->regex('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/'),
                 TextInput::make('state')
                     ->required(),
                 TextInput::make('city')

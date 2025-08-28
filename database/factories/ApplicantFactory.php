@@ -26,7 +26,7 @@ class ApplicantFactory extends Factory
             'mobile_number' => $this->faker->phoneNumber(),
             'address' => $this->faker->address(),
             'date_of_joining' => $this->faker->optional()->date(),
-            'salary' => $this->faker->optional()->randomFloat(2, 20000, 200000),
+            'salary' => $this->faker->optional()->randomNumber(6),
             'status' => $this->faker->randomElement(ApplicantStatus::class),
         ];
     }
