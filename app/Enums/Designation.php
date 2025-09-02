@@ -7,7 +7,6 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Support\Htmlable;
 
 enum Designation: string implements HasColor, HasIcon, HasLabel
 {
@@ -15,7 +14,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
     case BUSINESS_HEAD = 'business_head';
     case HUMAN_RESOURCES = 'human_resources';
 
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return match ($this) {
             self::MANAGER => 'info',
@@ -24,7 +23,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): string|BackedEnum|null
+    public function getIcon(): BackedEnum
     {
         return match ($this) {
             self::MANAGER => Heroicon::UserGroup,
@@ -33,7 +32,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getLabel(): string|Htmlable|null
+    public function getLabel(): string
     {
         return match ($this) {
             self::MANAGER => 'Manager',

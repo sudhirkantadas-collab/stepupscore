@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Enums\ApplicantStatus;
-use Illuminate\Database\Seeder;
 use App\Models\Applicant;
+use Illuminate\Database\Seeder;
 
 class ApplicantSeeder extends Seeder
 {

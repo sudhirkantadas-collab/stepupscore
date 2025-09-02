@@ -71,7 +71,7 @@ return [
         'consumers' => [
             'driver' => 'eloquent',
             'model' => App\Models\Consumer::class,
-        ]
+        ],
 
         // 'users' => [
         //     'driver' => 'database',

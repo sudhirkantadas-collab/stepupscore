@@ -17,9 +17,9 @@ class Text2IndiaSmsService implements SmsServiceInterface
     public function __construct()
     {
         $this->baseUrl = 'https://text2india.store/vb/apikey.php';
-        $this->apiKey = config('services.text2india.api_key');
-        $this->senderId = config('services.text2india.sender_id', 'SWIMDK');
-        $this->templateId = config('services.text2india.template_id', '1107172128032107450');
+        $this->apiKey = strval(config('services.text2india.api_key'));
+        $this->senderId = strval(config('services.text2india.sender_id', 'SWIMDK'));
+        $this->templateId = strval(config('services.text2india.template_id', '1107172128032107450'));
     }
 
     public function sendOtp(string $mobileNumber, string $otp): bool
@@ -31,7 +31,7 @@ class Text2IndiaSmsService implements SmsServiceInterface
                 'apikey' => $this->apiKey,
                 'senderid' => $this->senderId,
                 'templateid' => $this->templateId,
-                'number' => $this->cleanMobileNumber($mobileNumber),
+                'number' => '91' . $mobileNumber,
                 'message' => $message,
             ]);
 
@@ -40,7 +40,7 @@ class Text2IndiaSmsService implements SmsServiceInterface
 
                 Log::info('SMS sent successfully', [
                     'mobile' => $mobileNumber,
-                    'response' => $responseBody
+                    'response' => $responseBody,
                 ]);
 
                 // Check if response indicates success
@@ -51,33 +51,17 @@ class Text2IndiaSmsService implements SmsServiceInterface
             Log::error('SMS sending failed', [
                 'mobile' => $mobileNumber,
                 'status' => $response->status(),
-                'response' => $response->body()
+                'response' => $response->body(),
             ]);
 
             return false;
         } catch (Exception $e) {
             Log::error('SMS sending exception', [
                 'mobile' => $mobileNumber,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
         }
-    }
-
-    protected function cleanMobileNumber(string $mobileNumber): string
-    {
-        // Remove any non-numeric characters except +
-        $cleaned = preg_replace('/[^0-9+]/', '', $mobileNumber);
-
-        // Remove leading + if present
-        $cleaned = ltrim($cleaned, '+');
-
-        // If number doesn't start with country code, assume Indian number and add 91
-        if (strlen($cleaned) === 10 && !str_starts_with($cleaned, '91')) {
-            $cleaned = '91' . $cleaned;
-        }
-
-        return $cleaned;
     }
 }

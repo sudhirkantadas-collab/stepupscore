@@ -13,9 +13,10 @@ class SmsServiceProvider extends ServiceProvider
     {
         $this->app->bind(SmsServiceInterface::class, function ($app) {
             if (app()->environment('local')) {
-                return new LocalSmsService();
+                return new LocalSmsService;
             }
-            return new Text2IndiaSmsService();
+
+            return new Text2IndiaSmsService;
         });
     }
 }

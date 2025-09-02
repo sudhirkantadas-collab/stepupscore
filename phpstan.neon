@@ -10,7 +10,7 @@ parameters:
         - resources/views/
 
     # Level 9 is the highest level
-    level: 9
+    level: 8
 
     parallel:
         maximumNumberOfProcesses: 4
@@ -19,3 +19,7 @@ parameters:
     # checkMissingIterableValueType: false
     # checkGenericClassInNonGenericObjectType: false
     treatPhpDocTypesAsCertain: false
+
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics

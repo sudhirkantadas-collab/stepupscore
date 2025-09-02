@@ -7,7 +7,6 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Support\Htmlable;
 
 enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
 {
@@ -18,7 +17,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
     case APPOINTMENT_LETTER_SENT = 'appointment_letter_sent';
     case REJECTED = 'rejected';
 
-    public function getColor(): string|array|null
+    public function getColor(): string
     {
         return match ($this) {
             self::INITIATED => 'success',
@@ -30,7 +29,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): string|BackedEnum|null
+    public function getIcon(): BackedEnum
     {
         return match ($this) {
             self::INITIATED => Heroicon::CheckCircle,
@@ -42,7 +41,7 @@ enum ApplicantStatus: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getLabel(): string|Htmlable|null
+    public function getLabel(): string
     {
         return match ($this) {
             self::INITIATED => 'Initiated',

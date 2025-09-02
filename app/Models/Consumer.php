@@ -40,28 +40,20 @@ class Consumer extends Authenticatable implements HasName
     ];
 
     protected $appends = [
-        'full_name', 'unique_id'
+        'full_name', 'unique_id',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'date_of_birth' => 'datetime',
-            'gender' => Gender::class,
-            'status' => ConsumerStatus::class,        ];
-    }
 
     public function getUniqueIdAttribute(): string
     {
-        return str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+        return str_pad(strval($this->id), 6, '0', STR_PAD_LEFT);
     }
 
     public function getFullNameAttribute(): string
     {
-        if (!$this->first_name && !$this->last_name) {
+        if (! $this->first_name && ! $this->last_name) {
             return $this->mobile_number;
         }
+
         return $this->first_name . ' ' . $this->last_name;
     }
 
@@ -92,6 +84,16 @@ class Consumer extends Authenticatable implements HasName
                 return false;
             }
         }
+
         return true;
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'date_of_birth' => 'datetime',
+            'gender' => Gender::class,
+            'status' => ConsumerStatus::class,        ];
     }
 }

@@ -46,20 +46,6 @@ class User extends Authenticatable implements HasName
         'full_name',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'date_of_birth' => 'datetime',
-            'user_role' => UserRole::class,
-            'department' => Department::class,
-            'designation' => Designation::class,
-            'gender' => Gender::class,
-            'status' => UserStatus::class,
-        ];
-    }
-
     public function getFullNameAttribute(): string
     {
         return $this->first_name . ' ' . $this->last_name;
@@ -95,4 +81,17 @@ class User extends Authenticatable implements HasName
         return $this->user_role === UserRole::EMPLOYEE;
     }
 
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'date_of_birth' => 'datetime',
+            'user_role' => UserRole::class,
+            'department' => Department::class,
+            'designation' => Designation::class,
+            'gender' => Gender::class,
+            'status' => UserStatus::class,
+        ];
+    }
 }

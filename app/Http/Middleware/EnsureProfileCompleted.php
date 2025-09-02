@@ -12,15 +12,16 @@ class EnsureProfileCompleted
     public function handle(Request $request, Closure $next): Response
     {
         // getProfileUrl, getLogoutUrl
-        if ($request->routeIs('filament.auth.profile') || $request->routeIs('filament.auth.logout')) {
-            return $next($request);
-        }
+        // if ($request->routeIs('filament.auth.profile') || $request->routeIs('filament.auth.logout')) {
+        //     return $next($request);
+        // }
 
-        $consumer = Filament::auth()->user();
+        // /** @var \App\Models\Consumer $consumer */
+        // $consumer = Filament::auth()->user();
 
-        if ($consumer && !$consumer->isProfileComplete()) {
-            return redirect()->route(Filament::getCurrentPanel()->getProfileUrl());
-        }
+        // if ($consumer && ! $consumer->isProfileComplete() && Filament::getCurrentPanel()) {
+        //     return redirect()->route(Filament::getCurrentPanel()->getProfileUrl());
+        // }
 
         return $next($request);
     }

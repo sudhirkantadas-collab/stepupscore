@@ -9,20 +9,11 @@ use App\Models\Applicant;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ExportBulkAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -30,8 +21,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\RecordActionsPosition;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -59,7 +48,7 @@ class ApplicantResource extends Resource
 
     public static function getGlobalSearchResultDetails(Model $record): array
     {
-        /** @var User $record */
+        /** @var Applicant $record */
         return [
             'Code' => $record->applicant_code,
             'Email' => $record->email_id,
@@ -196,7 +185,7 @@ class ApplicantResource extends Resource
                     EditAction::make()
                         ->slideOver(),
                     Action::make('send_offer_letter')
-                        ->visible(fn (Model $record) => $record->status === ApplicantStatus::INITIATED)
+                        ->visible(fn (Applicant $record) => $record->status === ApplicantStatus::INITIATED)
                         ->icon(ApplicantStatus::OFFERED->getIcon())
                         ->color(ApplicantStatus::OFFERED->getColor())
                         ->label('Send Offer Letter')
@@ -204,7 +193,7 @@ class ApplicantResource extends Resource
                         ->modalIcon(ApplicantStatus::OFFERED->getIcon())
                         ->modalIconColor(ApplicantStatus::OFFERED->getColor())
                         ->modalDescription('Are you sure you\'d like to send the offer letter? This cannot be undone.')
-                        ->fillForm(fn(Applicant $record): array => [
+                        ->fillForm(fn (Applicant $record): array => [
                             'branch_name' => $record->branch_name,
                             'city' => $record->city,
                             'state' => $record->state,
@@ -236,10 +225,10 @@ class ApplicantResource extends Resource
                                         ->required()
                                         ->numeric()
                                         ->live()
-                                        ->helperText(fn (?string $state): ?string => $state !== NULL ? Str::ucwords(Number::spell($state, 'en-IN')) : null),
-                                ])
+                                        ->helperText(fn (?string $state): ?string => $state !== null ? Str::ucwords(Number::spell((int) $state, 'en-IN')) : null),
+                                ]),
                         ])
-                        ->action(function (Model $record, array $data): void {
+                        ->action(function (Applicant $record, array $data): void {
                             $record->update([
                                 'branch_name' => $data['branch_name'],
                                 'city' => $data['city'],
@@ -251,43 +240,43 @@ class ApplicantResource extends Resource
                             ]);
                         }),
                     Action::make('offer_accepted')
-                        ->visible(fn (Model $record) => $record->status === ApplicantStatus::OFFERED)
+                        ->visible(fn (Applicant $record) => $record->status === ApplicantStatus::OFFERED)
                         ->icon(ApplicantStatus::ACCEPTED->getIcon())
                         ->color(ApplicantStatus::ACCEPTED->getColor())
                         ->label('Offer Accepted')
                         ->requiresConfirmation()
                         ->modalDescription('Are you sure you\'d like to change status to Offer Accepted? This cannot be undone.')
-                        ->action(function (Model $record): void {
+                        ->action(function (Applicant $record): void {
                             $record->update([
                                 'status' => ApplicantStatus::ACCEPTED,
                             ]);
                         }),
                     Action::make('offer_rejected')
-                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::OFFERED)
+                        ->visible(fn (Applicant $record) => $record->status === ApplicantStatus::OFFERED)
                         ->icon(ApplicantStatus::REJECTED->getIcon())
                         ->color(ApplicantStatus::REJECTED->getColor())
                         ->label('Offer Rejected')
                         ->requiresConfirmation()
                         ->modalDescription('Are you sure you\'d like to change status to Offer Rejected? This cannot be undone.')
-                        ->action(function (Model $record): void {
+                        ->action(function (Applicant $record): void {
                             $record->update([
                                 'status' => ApplicantStatus::REJECTED,
                             ]);
                         }),
                     Action::make('send_joining_letter')
-                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::ACCEPTED)
+                        ->visible(fn (Applicant $record) => $record->status === ApplicantStatus::ACCEPTED)
                         ->icon(ApplicantStatus::JOINING_LETTER_SENT->getIcon())
                         ->color(ApplicantStatus::JOINING_LETTER_SENT->getColor())
                         ->label('Send Joining Letter')
                         ->requiresConfirmation()
                         ->modalDescription('Are you sure you\'d like to send the joining letter? This cannot be undone.')
-                        ->action(function (Model $record): void {
+                        ->action(function (Applicant $record): void {
                             $record->update([
                                 'status' => ApplicantStatus::JOINING_LETTER_SENT,
                             ]);
                         }),
                     Action::make('send_appointment_letter')
-                        ->visible(fn(Model $record) => $record->status === ApplicantStatus::JOINING_LETTER_SENT)
+                        ->visible(fn (Applicant $record) => $record->status === ApplicantStatus::JOINING_LETTER_SENT)
                         ->icon(ApplicantStatus::APPOINTMENT_LETTER_SENT->getIcon())
                         ->color(ApplicantStatus::APPOINTMENT_LETTER_SENT->getColor())
                         ->label('Send Appointment Letter')
@@ -295,7 +284,7 @@ class ApplicantResource extends Resource
                         ->modalIcon(ApplicantStatus::APPOINTMENT_LETTER_SENT->getIcon())
                         ->modalIconColor(ApplicantStatus::APPOINTMENT_LETTER_SENT->getColor())
                         ->modalDescription('Are you sure you\'d like to send the appointment letter? This cannot be undone.')
-                        ->fillForm(fn(Applicant $record): array => [
+                        ->fillForm(fn (Applicant $record): array => [
                             'branch_name' => $record->branch_name,
                             'city' => $record->city,
                             'state' => $record->state,
@@ -327,10 +316,10 @@ class ApplicantResource extends Resource
                                         ->required()
                                         ->numeric()
                                         ->live()
-                                        ->helperText(fn(?string $state): ?string => $state !== NULL ? Str::ucwords(Number::spell($state, 'en-IN')) : null),
-                                ])
+                                        ->helperText(fn (?string $state): ?string => $state !== null ? Str::ucwords(Number::spell((int) $state, 'en-IN')) : null),
+                                ]),
                         ])
-                        ->action(function (Model $record, array $data): void {
+                        ->action(function (Applicant $record, array $data): void {
                             $record->update([
                                 'branch_name' => $data['branch_name'],
                                 'city' => $data['city'],
@@ -341,7 +330,7 @@ class ApplicantResource extends Resource
                                 'status' => ApplicantStatus::APPOINTMENT_LETTER_SENT,
                             ]);
                         }),
-                ])
+                ]),
             ]);
     }
 

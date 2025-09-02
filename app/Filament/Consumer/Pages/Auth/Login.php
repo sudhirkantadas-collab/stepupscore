@@ -5,6 +5,7 @@ namespace App\Filament\Consumer\Pages\Auth;
 use App\Contracts\SmsServiceInterface;
 use App\Models\Consumer;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
+use Exception;
 use Filament\Actions\Action;
 use Filament\Auth\Http\Responses\LoginResponse;
 use Filament\Auth\Pages\Login as PagesLogin;
@@ -16,7 +17,6 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Exception;
 
 class Login extends PagesLogin
 {
@@ -37,42 +37,18 @@ class Login extends PagesLogin
                     ->rule('regex:/^[6-9]\d{9}$/')
                     ->validationMessages([
                         'required' => 'Mobile number is required.',
-                        'regex' => 'Mobile number must be a valid Indian mobile number.'
+                        'regex' => 'Mobile number must be a valid Indian mobile number.',
                     ])
-                    ->readOnly(fn() => $this->otpSent),
+                    ->readOnly(fn () => $this->otpSent),
 
                 OneTimeCodeInput::make('code')
                     ->label('Enter OTP')
-                    ->required(fn() => $this->otpSent)
-                    ->visible(fn() => $this->otpSent)
+                    ->required(fn () => $this->otpSent)
+                    ->visible(fn () => $this->otpSent)
                     ->length(6)
                     ->placeholder('000000')
-                    ->helperText(fn() => $this->otpSent ? 'OTP expires in ' . $this->codeExpiryMinutes . ' minutes' : null),
+                    ->helperText(fn () => $this->otpSent ? 'OTP expires in ' . $this->codeExpiryMinutes . ' minutes' : null),
             ]);
-    }
-
-    protected function getFormActions(): array
-    {
-        return [
-            Action::make('send_otp')
-                ->label($this->otpSent ? 'Resend OTP' : 'Send OTP')
-                ->action('sendCode')
-                ->disabled(fn() => $this->otpSent)
-                ->visible(fn() => !$this->otpSent || $this->canResendOtp())
-                ->color($this->otpSent ? 'gray' : 'primary'),
-
-            Action::make('login')
-                ->action('authenticate')
-                ->disabled(fn() => !$this->otpSent)
-                ->visible(fn() => $this->otpSent),
-
-            Action::make('change_number')
-                ->label('Change Number')
-                ->action('resetForm')
-                ->color('gray')
-                ->size('sm')
-                ->visible(fn() => $this->otpSent),
-        ];
     }
 
     public function sendCode(SmsServiceInterface $smsService): void
@@ -80,7 +56,7 @@ class Login extends PagesLogin
         $data = $this->form->getState();
 
         try {
-            $mobileNumber = $data['mobile_number'];
+            $mobileNumber = strval($data['mobile_number']);
 
             // Rate limiting check
             $rateLimitKey = "otp_send.{$mobileNumber}";
@@ -90,7 +66,7 @@ class Login extends PagesLogin
 
                 Notification::make()
                     ->title('Too Many Attempts')
-                    ->body("Please wait " . ceil($seconds / 60) . " minutes before requesting another OTP.")
+                    ->body('Please wait ' . ceil($seconds / 60) . ' minutes before requesting another OTP.')
                     ->danger()
                     ->persistent()
                     ->send();
@@ -103,7 +79,7 @@ class Login extends PagesLogin
 
             $smsSent = $smsService->sendOtp($mobileNumber, $code);
 
-            if (!$smsSent) {
+            if (! $smsSent) {
                 Notification::make()
                     ->title('SMS Sending Failed')
                     ->body('Unable to send OTP. Please try again later.')
@@ -137,23 +113,14 @@ class Login extends PagesLogin
 
             Log::error('OTP sending failed', [
                 'error' => $e->getMessage(),
-                'mobile' => $mobileNumber ?? 'unknown'
+                'mobile' => $mobileNumber,
             ]);
         }
     }
 
     public function generateCode(): string
     {
-        return str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-    }
-
-    protected function storeOtpInSession(string $code): void
-    {
-        session([
-            'filament_otp_code' => Hash::make($code),
-            'filament_otp_expires_at' => now()->addMinutes($this->codeExpiryMinutes),
-            'filament_otp_attempts' => 0,
-        ]);
+        return str_pad(strval(random_int(100000, 999999)), 6, '0', STR_PAD_LEFT);
     }
 
     public function verifyCode(string $code): bool
@@ -163,7 +130,7 @@ class Login extends PagesLogin
         $attempts = session('filament_otp_attempts', 0);
 
         // Check if OTP exists and hasn't expired
-        if (!$hashedCode || !$expiresAt || now()->greaterThan($expiresAt)) {
+        if (! $hashedCode || ! $expiresAt || now()->greaterThan($expiresAt)) {
             $this->clearOtpSession();
 
             Notification::make()
@@ -173,6 +140,7 @@ class Login extends PagesLogin
                 ->send();
 
             $this->resetForm();
+
             return false;
         }
 
@@ -187,11 +155,12 @@ class Login extends PagesLogin
                 ->send();
 
             $this->resetForm();
+
             return false;
         }
 
         // Verify OTP
-        if (!Hash::check($code, $hashedCode)) {
+        if (! Hash::check($code, $hashedCode)) {
             session(['filament_otp_attempts' => $attempts + 1]);
 
             $remainingAttempts = 3 - ($attempts + 1);
@@ -207,6 +176,7 @@ class Login extends PagesLogin
 
         // Clear session on successful verification
         $this->clearOtpSession();
+
         return true;
     }
 
@@ -218,6 +188,7 @@ class Login extends PagesLogin
             $this->rateLimit(5);
         } catch (TooManyRequestsException $exception) {
             $this->getRateLimitedNotification($exception)?->send();
+
             return null;
         }
 
@@ -225,23 +196,14 @@ class Login extends PagesLogin
             $mobileNumber = $data['mobile_number'];
             $code = $data['code'] ?? '';
 
-            if (!$this->verifyCode($code)) {
+            if (! $this->verifyCode($code)) {
                 return null;
             }
 
             // Find or create consumer
             $consumer = Consumer::firstOrCreate(
-                ['mobile_number' => $mobileNumber],
-                [
-                    'name' => 'User',
-                    'verified_at' => now(),
-                ]
+                ['mobile_number' => $mobileNumber]
             );
-
-            // Update verified_at if not set
-            if (!$consumer->verified_at) {
-                $consumer->update(['verified_at' => now()]);
-            }
 
             // Login the user
             Filament::auth()->login($consumer);
@@ -257,7 +219,7 @@ class Login extends PagesLogin
         } catch (Exception $e) {
             Log::error('Authentication failed', [
                 'error' => $e->getMessage(),
-                'mobile' => $mobileNumber ?? 'unknown'
+                'mobile' => $mobileNumber ?? 'unknown',
             ]);
 
             Notification::make()
@@ -278,12 +240,45 @@ class Login extends PagesLogin
         $this->form->fill([]);
     }
 
+    protected function getFormActions(): array
+    {
+        return [
+            Action::make('send_otp')
+                ->label($this->otpSent ? 'Resend OTP' : 'Send OTP')
+                ->action('sendCode')
+                ->disabled(fn () => $this->otpSent)
+                ->visible(fn () => ! $this->otpSent || $this->canResendOtp())
+                ->color($this->otpSent ? 'gray' : 'primary'),
+
+            Action::make('login')
+                ->action('authenticate')
+                ->disabled(fn () => ! $this->otpSent)
+                ->visible(fn () => $this->otpSent),
+
+            Action::make('change_number')
+                ->label('Change Number')
+                ->action('resetForm')
+                ->color('gray')
+                ->size('sm')
+                ->visible(fn () => $this->otpSent),
+        ];
+    }
+
+    protected function storeOtpInSession(string $code): void
+    {
+        session([
+            'filament_otp_code' => Hash::make($code),
+            'filament_otp_expires_at' => now()->addMinutes($this->codeExpiryMinutes),
+            'filament_otp_attempts' => 0,
+        ]);
+    }
+
     protected function clearOtpSession(): void
     {
         session()->forget([
             'filament_otp_code',
             'filament_otp_expires_at',
-            'filament_otp_attempts'
+            'filament_otp_attempts',
         ]);
     }
 
@@ -291,7 +286,7 @@ class Login extends PagesLogin
     {
         $lastSent = session('filament_otp_last_sent');
 
-        if (!$lastSent) {
+        if (! $lastSent) {
             return true;
         }
 

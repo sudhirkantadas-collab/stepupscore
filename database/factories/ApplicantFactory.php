@@ -6,6 +6,9 @@ use App\Enums\ApplicantStatus;
 use App\Models\Applicant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Applicant>
+ */
 class ApplicantFactory extends Factory
 {
     protected $model = Applicant::class;
@@ -19,7 +22,7 @@ class ApplicantFactory extends Factory
             'apply_date' => $this->faker->date(),
             'branch_name' => $this->faker->company(),
             'city' => $this->faker->city(),
-            'state' => $this->faker->state(),
+            'state' => $this->faker->city(),
             'location' => $this->faker->address(),
             'experience' => $this->faker->numberBetween(0, 30),
             'email_id' => $this->faker->unique()->safeEmail(),

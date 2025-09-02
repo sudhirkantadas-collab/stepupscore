@@ -2,7 +2,6 @@
 
 namespace App\Enums;
 
-use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 
 enum NavigationGroup implements HasLabel

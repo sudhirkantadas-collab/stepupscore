@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Saas\UserPermission;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;

@@ -18,6 +18,7 @@ class ManageUsers extends ManageRecords
                 ->slideOver()
                 ->mutateDataUsing(function (array $data): array {
                     $data['password'] = Str::random(10);
+
                     return $data;
                 }),
         ];
