@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Resources\Applicants\Pages;
+namespace App\Filament\Admin\Resources\Applicants\Pages;
 
-use App\Filament\Resources\Applicants\ApplicantResource;
+use App\Filament\Admin\Resources\Applicants\ApplicantResource;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 

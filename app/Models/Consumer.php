@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ConsumerStatus;
+use App\Enums\Gender;
+use Filament\Models\Contracts\HasName;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Mattiverse\Userstamps\Traits\Userstamps;
+
+class Consumer extends Authenticatable implements HasName
+{
+    use HasFactory, Notifiable, SoftDeletes, Userstamps;
+
+    protected $fillable = [
+        'user_name',
+        'email_id',
+        'email_verified_at',
+        'mobile_number',
+        'first_name',
+        'last_name',
+        'city',
+        'state',
+        'address',
+        'pin_code',
+        'date_of_birth',
+        'gender',
+        'occupation',
+        'nominee_name',
+        'nominee_dob',
+        'nominee_relation',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'referred_by',
+        'is_verified',
+    ];
+
+    protected $appends = [
+        'full_name', 'unique_id'
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'date_of_birth' => 'datetime',
+            'gender' => Gender::class,
+            'status' => ConsumerStatus::class,        ];
+    }
+
+    public function getUniqueIdAttribute(): string
+    {
+        return str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        if (!$this->first_name && !$this->last_name) {
+            return $this->mobile_number;
+        }
+        return $this->first_name . ' ' . $this->last_name;
+    }
+
+    public function getNameAttribute(): string
+    {
+        return $this->getFullNameAttribute();
+    }
+
+    public function getFilamentName(): string
+    {
+        return $this->getFullNameAttribute();
+    }
+
+    public function isProfileComplete(): bool
+    {
+        $requiredFields = [
+            'first_name',
+            'last_name',
+            'city',
+            'state',
+            'pin_code',
+            'date_of_birth',
+            'gender',
+        ];
+
+        foreach ($requiredFields as $field) {
+            if (empty($this->$field)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}

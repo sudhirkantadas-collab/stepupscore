@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Filament\Resources\Users;
+namespace App\Filament\Admin\Resources\Users;
 
 use App\Enums\Department;
 use App\Enums\Designation;
 use App\Enums\Gender;
 use App\Enums\NavigationGroup;
 use App\Enums\UserRole;
-use App\Filament\Resources\Users\Pages\ManageUsers;
+use App\Filament\Admin\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\ActionGroup;

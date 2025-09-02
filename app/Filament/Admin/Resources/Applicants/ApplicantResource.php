@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Filament\Resources\Applicants;
+namespace App\Filament\Admin\Resources\Applicants;
 
 use App\Enums\ApplicantStatus;
 use App\Enums\NavigationGroup;
-use App\Filament\Resources\Applicants\Pages\ManageApplicants;
+use App\Filament\Admin\Resources\Applicants\Pages\ManageApplicants;
 use App\Models\Applicant;
 use BackedEnum;
 use Filament\Actions\Action;

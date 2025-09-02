@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'text2india' => [
+        'api_key' => env('TEXT2INDIA_API_KEY', 'MSKzc3FIousMZ5O4'),
+        'sender_id' => env('TEXT2INDIA_SENDER_ID', 'SWIMDK'),
+        'template_id' => env('TEXT2INDIA_TEMPLATE_ID', '1107172128032107450'),
+    ],
+
 ];
