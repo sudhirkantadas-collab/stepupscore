@@ -1,0 +1,13 @@
+/* @import '../../../../vendor/filament/filament/resources/css/theme.css'; */
+@import '../../../../vendor/filafly/brisk/resources/css/theme.css';
+
+@source '../../../../app/Filament/Consumer/**/*';
+@source '../../../../resources/views/filament/consumer/**/*';
+
+.dark .fi-logo {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+.fi-topbar {
+    @apply !bg-amber-100 dark:!bg-amber-700;
+}

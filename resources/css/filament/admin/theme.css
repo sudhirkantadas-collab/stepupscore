@@ -1,0 +1,17 @@
+/* @import '../../../../vendor/filament/filament/resources/css/theme.css'; */
+@import '../../../../vendor/filafly/brisk/resources/css/theme.css';
+
+@source '../../../../app/Filament/Admin/**/*';
+@source '../../../../resources/views/filament/admin/**/*';
+
+.fi-sidebar-nav {
+    @apply ring-2 ring-gray-950/5 dark:ring-white/10 bg-white dark:bg-gray-900;
+}
+
+.dark .fi-logo {
+    filter: invert(1) hue-rotate(180deg);
+}
+
+.fi-topbar {
+    @apply !bg-amber-100 dark:!bg-amber-900;
+}

@@ -59,6 +59,11 @@ class ConsumerPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
                 // EnsureProfileCompleted::class,
-            ]);
+            ])
+            ->brandLogo(asset('images/logo.png'))
+            ->brandLogoHeight('3rem')
+            ->favicon(asset('images/favicon.png'))
+            ->topNavigation()
+            ->viteTheme('resources/css/filament/consumer/theme.css');
     }
 }
