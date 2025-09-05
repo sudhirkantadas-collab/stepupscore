@@ -20,24 +20,24 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'first_name' => fake()->firstName(),
-            'last_name' => fake()->lastName(),
-            'email' => fake()->unique()->safeEmail(),
+            'first_name' => $this->faker->firstName(),
+            'last_name' => $this->faker->lastName(),
+            'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'user_role' => fake()->randomElement(UserRole::class),
-            'employee_code' => fake()->unique()->bothify('EMP-######'),
-            'department' => fake()->randomElement(Department::class),
-            'designation' => fake()->randomElement(Designation::class),
-            'mobile_number' => fake()->phoneNumber(),
-            'date_of_birth' => fake()->date(),
-            'gender' => fake()->randomElement(Gender::class),
-            'aadhaar_number' => fake()->unique()->numerify('############'),
-            'pan_number' => Str::upper(fake()->unique()->bothify('?????####?')), // capital letters
-            'state' => fake()->city(),
-            'city' => fake()->city(),
-            'address' => fake()->address(),
+            'user_role' => $this->faker->randomElement(UserRole::class),
+            'employee_code' => $this->faker->unique()->bothify('EMP-######'),
+            'department' => $this->faker->randomElement(Department::class),
+            'designation' => $this->faker->randomElement(Designation::class),
+            'mobile_number' => $this->faker->phoneNumber(),
+            'date_of_birth' => $this->faker->date(),
+            'gender' => $this->faker->randomElement(Gender::class),
+            'aadhaar_number' => $this->faker->unique()->numerify('############'),
+            'pan_number' => Str::upper($this->faker->unique()->bothify('?????####?')), // capital letters
+            'state' => $this->faker->city(),
+            'city' => $this->faker->city(),
+            'address' => $this->faker->address(),
         ];
     }
 

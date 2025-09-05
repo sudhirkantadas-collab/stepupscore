@@ -16,7 +16,6 @@ class Consumer extends Authenticatable implements HasName
     use HasFactory, Notifiable, SoftDeletes, Userstamps;
 
     protected $fillable = [
-        'user_name',
         'email_id',
         'email_verified_at',
         'mobile_number',

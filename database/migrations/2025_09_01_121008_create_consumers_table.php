@@ -11,7 +11,6 @@ return new class extends Migration
     {
         Schema::create('consumers', function (Blueprint $table) {
             $table->id();
-            $table->string('user_name', 70)->unique()->nullable();
             $table->string('email_id')->unique()->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('mobile_number')->unique();
