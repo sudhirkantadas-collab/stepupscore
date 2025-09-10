@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
         User::factory()->create([
             'first_name' => 'System',
             'last_name' => 'Admin',
-            'email' => 'admin@swissgold.app',
+            'email' => 'admin@stepupscore.app',
             'password' => 'password',
             'user_role' => UserRole::ADMIN,
         ]);

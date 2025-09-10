@@ -13,5 +13,5 @@
 }
 
 .fi-topbar {
-    @apply !bg-amber-100 dark:!bg-amber-900;
+    background-color: oklch(0.73 0.2 143.08) !important;
 }
