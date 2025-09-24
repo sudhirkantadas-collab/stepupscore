@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('occupation', 50)->nullable();
             $table->string('nominee_name', 60)->nullable();
             $table->date('nominee_dob')->nullable();
-            $table->unsignedBigInteger('nominee_relation')->nullable();
+            $table->string('nominee_relation')->nullable();
             $table->string('utm_source', 60)->nullable();
             $table->string('utm_medium', 255)->nullable();
             $table->string('utm_campaign', 60)->nullable();
@@ -34,6 +34,15 @@ return new class extends Migration
             $table->smallInteger('is_verified')->default(0);
 
             $table->tinyInteger('status')->default(ConsumerStatus::ACTIVE->value)->comment('1 => ACTIVE, 2 => SUSPENDED');
+
+            $table->string('aadhaar_number')->nullable();
+            $table->string('aadhaar_document')->nullable(); // file path / URL
+
+            $table->string('pan_number')->nullable();
+            $table->string('pan_document')->nullable(); // file path / URL
+
+            $table->string('other_document_name')->nullable();
+            $table->string('other_document_file')->nullable(); // file path / URL
 
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
@@ -46,6 +55,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('consumer');
+        Schema::dropIfExists('consumers');
     }
 };

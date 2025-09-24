@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
 enum UserRole: string implements HasColor, HasIcon, HasLabel
 {
     case ADMIN = 'admin';
-    case AGENT = 'agent';
+    case BANKER = 'banker';
     case HR = 'hr';
     case EMPLOYEE = 'employee';
 
@@ -19,7 +19,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
     {
         return match ($this) {
             self::ADMIN => 'danger',
-            self::AGENT => 'primary',
+            self::BANKER => 'primary',
             self::HR => 'success',
             self::EMPLOYEE => 'info',
         };
@@ -29,7 +29,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
     {
         return match ($this) {
             self::ADMIN => Heroicon::User,
-            self::AGENT => Heroicon::User,
+            self::BANKER => Heroicon::User,
             self::HR => Heroicon::User,
             self::EMPLOYEE => Heroicon::User,
         };
@@ -39,7 +39,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
     {
         return match ($this) {
             self::ADMIN => 'Administrator',
-            self::AGENT => 'Agent',
+            self::BANKER => 'Banker',
             self::HR => 'HR',
             self::EMPLOYEE => 'Employee',
         };

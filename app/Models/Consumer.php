@@ -15,6 +15,8 @@ class Consumer extends Authenticatable implements HasName
 {
     use HasFactory, Notifiable, SoftDeletes, Userstamps;
 
+    protected $table = 'consumers'; 
+
     protected $fillable = [
         'email_id',
         'email_verified_at',
@@ -36,6 +38,13 @@ class Consumer extends Authenticatable implements HasName
         'utm_campaign',
         'referred_by',
         'is_verified',
+        'status',
+        'aadhaar_number',
+        'aadhaar_document',
+        'pan_number',
+        'pan_document',
+        'other_document_name',
+        'other_document_file',  
     ];
 
     protected $appends = [

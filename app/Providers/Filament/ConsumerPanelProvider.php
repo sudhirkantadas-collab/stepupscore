@@ -30,7 +30,7 @@ class ConsumerPanelProvider extends PanelProvider
             ->id('consumer')
             ->path('consumer')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Green,
             ])
             ->discoverResources(in: app_path('Filament/Consumer/Resources'), for: 'App\Filament\Consumer\Resources')
             ->discoverPages(in: app_path('Filament/Consumer/Pages'), for: 'App\Filament\Consumer\Pages')
@@ -40,7 +40,10 @@ class ConsumerPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Consumer/Widgets'), for: 'App\Filament\Consumer\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
+                // FilamentInfoWidget::class,
+                \App\Filament\Consumer\Widgets\CibilScoreChart::class,
+                \App\Filament\Consumer\Widgets\UpcomingEventsWidget::class,
+
             ])
             ->authGuard('consumer')
             ->login(Login::class)
