@@ -41,6 +41,9 @@ class ConsumerPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
                 // FilamentInfoWidget::class,
+                \App\Filament\Consumer\Widgets\CibilScoreChart::class,
+                \App\Filament\Consumer\Widgets\UpcomingEventsWidget::class,
+
             ])
             ->authGuard('consumer')
             ->login(Login::class)
