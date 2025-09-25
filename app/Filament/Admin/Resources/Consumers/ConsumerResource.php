@@ -20,11 +20,11 @@ class ConsumerResource extends Resource
 {
     protected static ?string $model = Consumer::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Customer Management';
+    protected static string|UnitEnum|null $navigationGroup = 'Consumer Management';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::UserGroup;
 
-    protected static ?string $navigationLabel = 'Customers';
+    protected static ?string $navigationLabel = 'Consumers';
 
     protected static ?string $recordTitleAttribute = 'name';
 

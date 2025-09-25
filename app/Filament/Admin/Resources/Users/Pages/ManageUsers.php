@@ -16,6 +16,8 @@ class ManageUsers extends ManageRecords
         return [
             CreateAction::make()
                 ->slideOver()
+                ->icon('heroicon-o-user-plus')
+                ->label('Add User')
                 ->mutateDataUsing(function (array $data): array {
                     $data['password'] = Str::random(10);
 

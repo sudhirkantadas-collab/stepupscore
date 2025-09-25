@@ -14,6 +14,8 @@ class ManageApplicants extends ManageRecords
     {
         return [
             CreateAction::make()
+                ->icon('heroicon-o-user-plus')
+                ->label('Add Applicant')
                 ->slideOver(),
         ];
     }
