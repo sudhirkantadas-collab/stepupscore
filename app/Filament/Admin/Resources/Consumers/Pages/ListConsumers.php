@@ -13,7 +13,9 @@ class ListConsumers extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            CreateAction::make()
+                ->label('Add Consumer')
+                ->icon('heroicon-o-user-plus')
         ];
     }
 }

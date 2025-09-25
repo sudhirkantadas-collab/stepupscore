@@ -56,7 +56,7 @@ class EditProfile extends BaseEditProfile
                     ->options(Gender::class)
                     ->searchable(),
 
-                 TextInput::make('occupation')
+                TextInput::make('occupation')
                     ->label('Occupation')
                     ->maxLength(50),
 
@@ -85,25 +85,35 @@ class EditProfile extends BaseEditProfile
                     ->label('Aadhaar Number')
                     ->maxLength(20),
                 FileUpload::make('aadhaar_document')
-                    ->label('Upload Aadhaar Document')
+                    ->label('Aadhar Document')
                     ->disk('public')
-                    ->directory('consumer_documents'),
-
+                    ->directory('documents/aadhaar')
+                    ->downloadable()
+                    ->openable()
+                    // ->maxSize(2048) // Max size in KB
+                    ->nullable(),
                 TextInput::make('pan_number')
                     ->label('PAN Number')
                     ->maxLength(20),
                 FileUpload::make('pan_document')
-                    ->label('Upload PAN Document')
+                    ->label('Pan Document')
                     ->disk('public')
-                    ->directory('consumer_documents'),
-
+                    ->directory('documents/pan')
+                    ->downloadable()
+                    ->openable()
+                    // ->maxSize(2048) // Max size in KB
+                    ->nullable(),
                 TextInput::make('other_document_name')
                     ->label('Other Document Name')
                     ->maxLength(60),
                 FileUpload::make('other_document_file')
-                    ->label('Upload Other Document')
+                    ->label('Other Document')
                     ->disk('public')
-                    ->directory('consumer_documents'),
+                    ->directory('documents/other')
+                    ->downloadable()
+                    ->openable()
+                    // ->maxSize(2048) // Max size in KB
+                    ->nullable(),
                 // ---------------------------------------------------
             ]);
     }

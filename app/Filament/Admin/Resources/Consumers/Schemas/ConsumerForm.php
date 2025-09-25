@@ -65,7 +65,7 @@ class ConsumerForm
                 
                 TextInput::make('aadhaar_number')
                     ->default(null),
-                FileUpload::make('adhar_document')
+                FileUpload::make('aadhaar_document')
                     ->label('Aadhar Document')
                     ->disk('public')
                     ->directory('documents/adhar')

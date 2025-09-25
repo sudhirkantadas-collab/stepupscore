@@ -2,14 +2,14 @@
 
 namespace App\Filament\Admin\Resources\Consumers\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\Action;
 
 class ConsumersTable
 {
@@ -65,10 +65,10 @@ class ConsumersTable
 
                 TextColumn::make('aadhaar_number')
                     ->searchable(),
-                TextColumn::make('adhar_document')
+                TextColumn::make('aadhaar_document')
                     ->label('Aadhaar File')
                     ->formatStateUsing(fn($state) => $state ? 'View File' : 'No File')
-                    ->url(fn($record) => $record->adhar_document ? asset('storage/' . $record->adhar_document) : null, true)
+                    ->url(fn($record) => $record->aadhaar_document ? asset('storage/' . $record->aadhaar_document) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('pan_number')
                     ->searchable(),
@@ -82,13 +82,15 @@ class ConsumersTable
                 TextColumn::make('other_document_file')
                     ->label('Other File')
                     ->formatStateUsing(fn($state) => $state ? 'View File' : 'No File')
-                    ->url(fn($record) => $record->other_document ? asset('storage/' . $record->other_document) : null, true)
+                    ->url(fn($record) => $record->other_document_file ? asset('storage/' . $record->other_document_file) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('is_verified')
                     ->numeric()
+                    ->badge()
                     ->sortable(),
                 TextColumn::make('status')
                     ->getStateUsing(fn($record) => $record->status?->value)
+                    ->badge()
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('created_at')
@@ -116,12 +118,27 @@ class ConsumersTable
                     ->numeric()
                     ->sortable(),
             ])
+            
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                EditAction::make(),
+                ActionGroup::make([
+                    ViewAction::make()
+                        ->slideOver(),
+                    EditAction::make()
+                        ->slideOver(),
+                    DeleteAction::make()
+                ])
             ])
+            ->emptyStateActions([
+            Action::make('create')
+                ->label('Create Consumer')
+                // ->url(route('Consumers.Pages.create'))
+                ->icon('heroicon-m-plus')
+                ->button(),
+        ])
+
             ->toolbarActions([
                 // BulkActionGroup::make([
                 //     DeleteBulkAction::make(),
