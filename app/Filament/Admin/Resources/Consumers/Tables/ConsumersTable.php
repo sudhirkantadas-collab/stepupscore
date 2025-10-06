@@ -10,6 +10,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\Action;
+use App\Enums\UserStatus;
 
 class ConsumersTable
 {
@@ -85,14 +86,21 @@ class ConsumersTable
                     ->url(fn($record) => $record->other_document_file ? asset('storage/' . $record->other_document_file) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('is_verified')
-                    ->numeric()
+                    ->label('Verified')
+                    ->formatStateUsing(fn($state) => $state ? 'Yes' : 'No')
                     ->badge()
+                    ->color(fn($state) => $state ? 'success' : 'danger') // green for verified
                     ->sortable(),
+
                 TextColumn::make('status')
-                    ->getStateUsing(fn($record) => $record->status?->value)
+                    ->label('Status')
+                    ->getStateUsing(fn($record) => $record->status) // assumes it's already a UserStatus enum instance
                     ->badge()
-                    ->numeric()
+                    ->icon(fn($state) => $state?->getIcon())
+                    ->color(fn($state) => $state?->getColor())
+                    ->formatStateUsing(fn($state) => $state?->getLabel())
                     ->sortable(),
+
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -118,7 +126,7 @@ class ConsumersTable
                     ->numeric()
                     ->sortable(),
             ])
-            
+
             ->filters([
                 TrashedFilter::make(),
             ])
@@ -132,12 +140,12 @@ class ConsumersTable
                 ])
             ])
             ->emptyStateActions([
-            Action::make('create')
-                ->label('Create Consumer')
-                // ->url(route('Consumers.Pages.create'))
-                ->icon('heroicon-m-plus')
-                ->button(),
-        ])
+                Action::make('create')
+                    ->label('Create Consumer')
+                    // ->url(route('Consumers.Pages.create'))
+                    ->icon('heroicon-m-plus')
+                    ->button(),
+            ])
 
             ->toolbarActions([
                 // BulkActionGroup::make([

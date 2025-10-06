@@ -15,7 +15,7 @@ class Consumer extends Authenticatable implements HasName
 {
     use HasFactory, Notifiable, SoftDeletes, Userstamps;
 
-    protected $table = 'consumers'; 
+    protected $table = 'consumers';
 
     protected $fillable = [
         'email_id',
@@ -44,11 +44,12 @@ class Consumer extends Authenticatable implements HasName
         'pan_number',
         'pan_document',
         'other_document_name',
-        'other_document_file',  
+        'other_document_file',
     ];
 
     protected $appends = [
-        'full_name', 'unique_id',
+        'full_name',
+        'unique_id',
     ];
 
     public function getUniqueIdAttribute(): string
@@ -99,9 +100,12 @@ class Consumer extends Authenticatable implements HasName
     protected function casts(): array
     {
         return [
+            'aadhaar_document' => 'array',
+            'pan_document' => 'array',
             'email_verified_at' => 'datetime',
             'date_of_birth' => 'datetime',
             'gender' => Gender::class,
-            'status' => ConsumerStatus::class,        ];
+            'status' => ConsumerStatus::class,
+        ];
     }
 }
