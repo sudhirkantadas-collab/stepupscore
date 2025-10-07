@@ -3,7 +3,6 @@
 namespace App\Filament\Consumer\Pages;
 
 use App\Filament\Consumer\Pages\Auth\EditProfile;
-use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Pages\Page;
@@ -41,11 +40,15 @@ class ConsumerDashboard extends Page implements HasForms
             'state' => $this->consumer->state,
             'address' => $this->consumer->address,
             'pin_code' => $this->consumer->pin_code,
-            'date_of_birth' => ($this->consumer->date_of_birth)->format('d-m-Y'),
+            'date_of_birth' => $this->consumer->date_of_birth
+                ? $this->consumer->date_of_birth->format('d-m-Y')
+                : null,
             'gender' => $this->consumer->gender,
             'occupation' => $this->consumer->occupation,
             'nominee_name' => $this->consumer->nominee_name,
-            'nominee_dob' => $this->consumer->nominee_dob,
+            'nominee_dob' => $this->consumer->nominee_dob
+                ? $this->consumer->nominee_dob->format('d-m-Y')
+                : null,
             'nominee_relation' => $this->consumer->nominee_relation,
             'aadhaar_number' => $this->consumer->aadhaar_number,
             'aadhaar_document' => $this->consumer->aadhaar_document,
@@ -128,7 +131,7 @@ class ConsumerDashboard extends Page implements HasForms
                             Section::make('Identity Documents') // Section for document uploads
                                 ->description('Uploaded identity and other supporting documents.')
                                 ->icon('heroicon-o-paper-clip') // Icon for Identity Documents
-                                ->columns(2) // Display file uploads in a single column
+                                ->columns(2)
                                 ->schema([
                                     TextInput::make('aadhaar_number')->label('Uploaded Adhar Number')->disabled(),
 

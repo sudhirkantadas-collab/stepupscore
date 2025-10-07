@@ -103,7 +103,8 @@ class Consumer extends Authenticatable implements HasName
             'aadhaar_document' => 'array',
             'pan_document' => 'array',
             'email_verified_at' => 'datetime',
-            'date_of_birth' => 'datetime',
+            'date_of_birth' => 'date',
+            'nominee_dob' => 'date',
             'gender' => Gender::class,
             'status' => ConsumerStatus::class,
         ];
