@@ -2,15 +2,21 @@
 
 namespace App\Filament\Admin\Resources\Consumers\Tables;
 
-use Filament\Actions\EditAction;
+use App\Events\CibilReportUploaded;
+use App\Models\Consumer;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Notifications\Notification;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Filament\Actions\ActionGroup;
-use Filament\Actions\Action;
-use App\Enums\UserStatus;
+use Illuminate\Support\Facades\Storage;
 
 class ConsumersTable
 {
@@ -68,37 +74,37 @@ class ConsumersTable
                     ->searchable(),
                 TextColumn::make('aadhaar_document')
                     ->label('Aadhaar File')
-                    ->formatStateUsing(fn($state) => $state ? 'View File' : 'No File')
-                    ->url(fn($record) => $record->aadhaar_document ? asset('storage/' . $record->aadhaar_document) : null, true)
+                    ->formatStateUsing(fn ($state) => $state ? 'View File' : 'No File')
+                    ->url(fn ($record) => $record->aadhaar_document ? asset('storage/' . $record->aadhaar_document) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('pan_number')
                     ->searchable(),
                 TextColumn::make('pan_document')
                     ->label('Pan File')
-                    ->formatStateUsing(fn($state) => $state ? 'View File' : 'No File')
-                    ->url(fn($record) => $record->pan_document ? asset('storage/' . $record->pan_document) : null, true)
+                    ->formatStateUsing(fn ($state) => $state ? 'View File' : 'No File')
+                    ->url(fn ($record) => $record->pan_document ? asset('storage/' . $record->pan_document) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('other_document_name')
                     ->searchable(),
                 TextColumn::make('other_document_file')
                     ->label('Other File')
-                    ->formatStateUsing(fn($state) => $state ? 'View File' : 'No File')
-                    ->url(fn($record) => $record->other_document_file ? asset('storage/' . $record->other_document_file) : null, true)
+                    ->formatStateUsing(fn ($state) => $state ? 'View File' : 'No File')
+                    ->url(fn ($record) => $record->other_document_file ? asset('storage/' . $record->other_document_file) : null, true)
                     ->openUrlInNewTab(),
                 TextColumn::make('is_verified')
                     ->label('Verified')
-                    ->formatStateUsing(fn($state) => $state ? 'Yes' : 'No')
+                    ->formatStateUsing(fn ($state) => $state ? 'Yes' : 'No')
                     ->badge()
-                    ->color(fn($state) => $state ? 'success' : 'danger') // green for verified
+                    ->color(fn ($state) => $state ? 'success' : 'danger') // green for verified
                     ->sortable(),
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->getStateUsing(fn($record) => $record->status) // assumes it's already a UserStatus enum instance
+                    ->getStateUsing(fn ($record) => $record->status) // assumes it's already a UserStatus enum instance
                     ->badge()
-                    ->icon(fn($state) => $state?->getIcon())
-                    ->color(fn($state) => $state?->getColor())
-                    ->formatStateUsing(fn($state) => $state?->getLabel())
+                    ->icon(fn ($state) => $state?->getIcon())
+                    ->color(fn ($state) => $state?->getColor())
+                    ->formatStateUsing(fn ($state) => $state?->getLabel())
                     ->sortable(),
 
                 TextColumn::make('created_at')
@@ -132,12 +138,41 @@ class ConsumersTable
             ])
             ->recordActions([
                 ActionGroup::make([
-                    ViewAction::make()
-                        ->slideOver(),
-                    EditAction::make()
-                        ->slideOver(),
-                    DeleteAction::make()
-                ])
+                    Action::make('upload_cibil_report')
+                        ->icon(Heroicon::DocumentArrowUp)
+                        ->color('success')
+                        ->modalWidth(Width::Small)
+                        ->schema([
+                            FileUpload::make('cibil_document')
+                                ->directory('documents/cibil_reports')
+                                ->downloadable()
+                                ->openable()
+                                ->required(),
+                        ])
+                        ->fillForm(fn (Consumer $record): array => [
+                            'cibil_document' => $record->cibil_document,
+                        ])
+                        ->visible(fn (Consumer $record): bool => $record->cibil_document === null)
+                        ->action(function (Consumer $record, array $data) {
+                            $record->update([
+                                'cibil_document' => $data['cibil_document'],
+                            ]);
+                            event(new CibilReportUploaded($record));
+                            Notification::make()
+                                ->success()
+                                ->title('CIBIL Report Uploaded')
+                                ->body('The CIBIL report has been uploaded successfully. Please wait for the report to be processed.')
+                                ->send();
+                        }),
+                    Action::make('parse')
+                        ->action(function (Consumer $record) {
+                            event(new CibilReportUploaded($record));
+                        }),
+
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ])
             ->emptyStateActions([
                 Action::make('create')

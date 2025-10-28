@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ConsumerCibilReportStatus;
 use App\Enums\ConsumerStatus;
 use App\Enums\Gender;
 use Filament\Models\Contracts\HasName;
@@ -14,8 +15,6 @@ use Mattiverse\Userstamps\Traits\Userstamps;
 class Consumer extends Authenticatable implements HasName
 {
     use HasFactory, Notifiable, SoftDeletes, Userstamps;
-
-    protected $table = 'consumers';
 
     protected $fillable = [
         'email_id',
@@ -45,6 +44,9 @@ class Consumer extends Authenticatable implements HasName
         'pan_document',
         'other_document_name',
         'other_document_file',
+        'cibil_document',
+        'cibil_parse_status',
+        'cibil_parse_data',
     ];
 
     protected $appends = [
@@ -107,6 +109,8 @@ class Consumer extends Authenticatable implements HasName
             'nominee_dob' => 'date',
             'gender' => Gender::class,
             'status' => ConsumerStatus::class,
+            'cibil_parse_status' => ConsumerCibilReportStatus::class,
+            'cibil_parse_data' => 'array',
         ];
     }
 }

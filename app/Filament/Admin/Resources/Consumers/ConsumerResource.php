@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\Consumers;
 use App\Filament\Admin\Resources\Consumers\Pages\CreateConsumer;
 use App\Filament\Admin\Resources\Consumers\Pages\EditConsumer;
 use App\Filament\Admin\Resources\Consumers\Pages\ListConsumers;
+use App\Filament\Admin\Resources\Consumers\Pages\ViewConsumer;
 use App\Filament\Admin\Resources\Consumers\Schemas\ConsumerForm;
 use App\Filament\Admin\Resources\Consumers\Tables\ConsumersTable;
 use App\Models\Consumer;
@@ -16,6 +17,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
+
 class ConsumerResource extends Resource
 {
     protected static ?string $model = Consumer::class;
@@ -38,19 +40,13 @@ class ConsumerResource extends Resource
         return ConsumersTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
     public static function getPages(): array
     {
         return [
             'index' => ListConsumers::route('/'),
-            // 'create' => CreateConsumer::route('/create'),
-            // 'edit' => EditConsumer::route('/{record}/edit'),
+            'create' => CreateConsumer::route('/create'),
+            'view' => ViewConsumer::route('/{record}'),
+            'edit' => EditConsumer::route('/{record}/edit'),
         ];
     }
 

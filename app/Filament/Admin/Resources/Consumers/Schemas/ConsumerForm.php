@@ -5,13 +5,12 @@ namespace App\Filament\Admin\Resources\Consumers\Schemas;
 use App\Enums\ConsumerStatus;
 use App\Enums\Gender;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\FileUpload;
 
 class ConsumerForm
 {
@@ -46,7 +45,6 @@ class ConsumerForm
                     ->default(null)
                     ->columnSpanFull(),
 
-
                 TextInput::make('nominee_name')
                     ->default(null),
                 DatePicker::make('nominee_dob'),
@@ -62,7 +60,7 @@ class ConsumerForm
                         'Other' => 'Other',
                     ])
                     ->default(null),
-                
+
                 TextInput::make('aadhaar_number')
                     ->default(null),
                 FileUpload::make('aadhaar_document')
@@ -75,23 +73,23 @@ class ConsumerForm
                     ->nullable(),
                 TextInput::make('pan_number')
                     ->default(null),
-                 FileUpload::make('pan_document')
+                FileUpload::make('pan_document')
                     ->label('Pan Document')
                     ->disk('public')
                     ->directory('documents/pan')
                     ->downloadable()
                     ->openable()
-                    // ->maxSize(2048) // Max size in KB
+                   // ->maxSize(2048) // Max size in KB
                     ->nullable(),
                 TextInput::make('other_document_name')
                     ->default(null),
-                 FileUpload::make('other_document_file')
+                FileUpload::make('other_document_file')
                     ->label('Other Document')
                     ->disk('public')
                     ->directory('documents/other')
                     ->downloadable()
                     ->openable()
-                    // ->maxSize(2048) // Max size in KB
+                   // ->maxSize(2048) // Max size in KB
                     ->nullable(),
                 Toggle::make('is_verified')
                     ->onColor('success')
