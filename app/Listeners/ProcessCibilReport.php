@@ -4,28 +4,56 @@ namespace App\Listeners;
 
 use App\Enums\ConsumerCibilReportStatus;
 use App\Events\CibilReportUploaded;
+use App\Filament\Admin\Resources\Consumers\ConsumerResource;
+use App\Models\CibilProcessingLog;
+use App\Services\CibilReportExtractorService;
 use Exception;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Spatie\PdfToText\Pdf;
 use Throwable;
 
 class ProcessCibilReport implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function __construct() {}
+    public function __construct(
+        private CibilReportExtractorService $extractorService
+    ) {}
 
     public function handle(CibilReportUploaded $event): void
     {
         $consumer = $event->consumer;
+        $user = $event->uploadedBy;
+
+        // Log processing start
+        CibilProcessingLog::createLog(
+            $consumer->id,
+            'started',
+            ConsumerCibilReportStatus::PENDING->value,
+            'CIBIL report processing started',
+            ['document_path' => $consumer->cibil_document]
+        );
 
         try {
+            $startTime = microtime(true);
+
             // Update status to processing
             $consumer->update([
                 'cibil_parse_status' => ConsumerCibilReportStatus::PROCESSING,
             ]);
+
+            // Log status change
+            CibilProcessingLog::createLog(
+                $consumer->id,
+                'processing',
+                ConsumerCibilReportStatus::PROCESSING->value,
+                'Status updated to processing'
+            );
 
             Log::info('Starting CIBIL report processing', [
                 'consumer_id' => $consumer->id,
@@ -36,23 +64,63 @@ class ProcessCibilReport implements ShouldQueue
                 throw new Exception('CIBIL report document not found');
             }
 
-            // Placeholder for processing logic
-            $this->processCibilDocument($consumer);
+            $pdfText = Pdf::getText(Storage::path($consumer->cibil_document));
 
-            // Update status to completed
+            $structuredData = $this->extractorService->extractReportData($pdfText);
+
+            $endTime = microtime(true);
+            $processingTime = $endTime - $startTime;
+
+            // Update the data field with processed information
             $consumer->update([
+                'cibil_parse_data' => $structuredData,
                 'cibil_parse_status' => ConsumerCibilReportStatus::COMPLETED,
             ]);
 
+            // Log completion
+            CibilProcessingLog::createLog(
+                $consumer->id,
+                'completed',
+                ConsumerCibilReportStatus::COMPLETED->value,
+                'CIBIL report processing completed successfully',
+                ['processed_data' => $consumer->cibil_parse_data ?? [], 'processing_time' => $processingTime],
+            );
+
             Log::info('CIBIL report processing completed', [
                 'consumer_id' => $consumer->id,
+                'processing_time' => $processingTime,
             ]);
+
+            Notification::make()
+                ->success()
+                ->title('CIBIL Report Processed')
+                ->body('The CIBIL report has been processed successfully for ' . $consumer->name . '.')
+                ->actions([
+                    Action::make('View Report')
+                        ->url(ConsumerResource::getUrl('report', ['record' => $consumer->id]))
+                        ->button()
+                        ->markAsRead(),
+                ])
+                ->sendToDatabase($user)
+                ->send();
 
         } catch (Exception $e) {
             // Update status to failed
             $consumer->update([
                 'cibil_parse_status' => ConsumerCibilReportStatus::FAILED,
             ]);
+
+            // Log failure
+            CibilProcessingLog::createLog(
+                $consumer->id,
+                'failed',
+                ConsumerCibilReportStatus::FAILED->value,
+                'CIBIL report processing failed',
+                ['error_type' => get_class($e)],
+                $e->getMessage(),
+                $e->getTraceAsString(),
+                $this->attempts()
+            );
 
             Log::error('CIBIL report processing failed', [
                 'consumer_id' => $consumer->id,
@@ -65,35 +133,21 @@ class ProcessCibilReport implements ShouldQueue
         }
     }
 
-    private function processCibilDocument($consumer): void
-    {
-        // TODO: Add your AI service processing logic here
-        // Example structure:
-        // 1. Extract text from PDF using OCR/PDF parser
-        // 2. Send extracted data to AI service for parsing
-        // 3. Process the AI response and extract structured data
-        // 4. Generate custom PDF report
-        // 5. Update the record with processed data
-
-        $sampleProcessedData = [
-            'cibil_score' => rand(300, 900),
-            'report_date' => now()->format('Y-m-d'),
-            'credit_accounts' => rand(1, 10),
-            'enquiries' => rand(0, 5),
-            'parsed_at' => now()->toISOString(),
-            'processing_version' => '1.0',
-            'document_path' => $consumer->cibil_document,
-        ];
-
-        // Update the data field with processed information
-        $consumer->update([
-            'cibil_parse_data' => $sampleProcessedData,
-        ]);
-    }
-
     public function failed(CibilReportUploaded $event, Throwable $exception): void
     {
         $consumer = $event->consumer;
+
+        // Log permanent failure
+        CibilProcessingLog::createLog(
+            $consumer->id,
+            'permanently_failed',
+            ConsumerCibilReportStatus::FAILED->value,
+            'CIBIL report processing permanently failed after all retries',
+            ['error_type' => get_class($exception)],
+            $exception->getMessage(),
+            $exception->getTraceAsString(),
+            $this->attempts()
+        );
 
         Log::error('ProcessCibilReport failed permanently', [
             'consumer_id' => $consumer->id,

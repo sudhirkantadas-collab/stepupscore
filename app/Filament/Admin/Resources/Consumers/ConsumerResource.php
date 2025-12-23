@@ -5,6 +5,7 @@ namespace App\Filament\Admin\Resources\Consumers;
 use App\Filament\Admin\Resources\Consumers\Pages\CreateConsumer;
 use App\Filament\Admin\Resources\Consumers\Pages\EditConsumer;
 use App\Filament\Admin\Resources\Consumers\Pages\ListConsumers;
+use App\Filament\Admin\Resources\Consumers\Pages\ReportCustomer;
 use App\Filament\Admin\Resources\Consumers\Pages\ViewConsumer;
 use App\Filament\Admin\Resources\Consumers\Schemas\ConsumerForm;
 use App\Filament\Admin\Resources\Consumers\Tables\ConsumersTable;
@@ -28,7 +29,12 @@ class ConsumerResource extends Resource
 
     protected static ?string $navigationLabel = 'Consumers';
 
-    protected static ?string $recordTitleAttribute = 'name';
+    protected static ?string $recordTitleAttribute = 'full_name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['first_name', 'last_name', 'email_id', 'mobile_number', 'aadhaar_number', 'pan_number'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -47,6 +53,7 @@ class ConsumerResource extends Resource
             'create' => CreateConsumer::route('/create'),
             'view' => ViewConsumer::route('/{record}'),
             'edit' => EditConsumer::route('/{record}/edit'),
+            'report' => ReportCustomer::route('/{record}/report'),
         ];
     }
 

@@ -68,6 +68,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('StepUpScore Admin')
             ->favicon(asset('images/favicon.png'))
             ->viteTheme('resources/css/filament/admin/theme.css')
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
             ->plugins([]);
     }
     protected function getPages(): array
