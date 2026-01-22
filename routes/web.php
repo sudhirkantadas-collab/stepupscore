@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\FaqController;
+use App\Http\Controllers\PartnerApplicationController;
+use App\Http\Controllers\PartnerProgramController;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use Prism\Bedrock\Bedrock;
@@ -10,9 +13,54 @@ use Prism\Prism\ValueObjects\ProviderRateLimit;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/home', function () {
-    return view('home');
-});
+Route::get('/dashboard', function () {
+    return view('index');
+})->name('dashboard');
+
+Route::get('/howitwork', function () {
+    return view('howitwork');
+})->name('working');
+
+Route::get('/about', function () {
+    return view('aboutus');
+})->name('about');
+
+Route::get('/refer&earn', function () {
+    return view('refer_earn');
+})->name('refer');
+
+Route::get('/aboutpartner', function () {
+    return view('about_partner');
+})->name('aboutpartner');
+
+Route::get('/training', function () {
+    return view('training');
+})->name('training');
+
+Route::get('/partner-program',[PartnerProgramController::class,'index'])->name('partner-programe');
+Route::post('/partner-apply', [PartnerApplicationController::class, 'store'])
+    ->name('partner.store');
+Route::get('/cibil', function () {
+    return view('cibil');
+})->name('cibil');
+
+Route::get('/faq', [FaqController::class, 'index'])->name('faq');
+
+Route::get('/blog', function () {
+    return view('blog');
+})->name('blog');
+
+Route::get('/guarantee', function () {
+    return view('guarantee');
+})->name('guarantee');
+
+Route::get('/diy', function () {
+    return view('diy');
+})->name('diy');
+
+Route::get('/disclaimer', function () {
+    return view('disclaimer');
+})->name('disclaimer');
 
 Route::get('/test', function () {
     try {
