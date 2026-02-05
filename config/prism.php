@@ -61,7 +61,7 @@ return [
         ],
         'bedrock' => [ // Key should match Bedrock::KEY
             'region' => env('AWS_BEDROCK_REGION', 'eu-north-1'),
-            'model' => env('AWS_BEDROCK_MODEL', 'eu.amazon.nova-micro-v1:0'),
+            'model' => env('AWS_BEDROCK_MODEL', 'amazon.nova-lite-v1:0'),
 
             // Set to true to ignore other auth configuration and use the AWS SDK default credential chain
             // read more at https://docs.aws.amazon.com/sdk-for-php/v3/developer-guide/guide_credentials_default_chain.html

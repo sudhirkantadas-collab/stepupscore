@@ -5,7 +5,6 @@ namespace App\Filament\Admin\Resources\Consumers\Tables;
 use App\Events\CibilReportUploaded;
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
 use App\Models\Consumer;
-use App\Services\CibilReportExtractorService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -19,9 +18,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Spatie\PdfToText\Pdf;
 
 class ConsumersTable
 {
@@ -175,23 +171,6 @@ class ConsumersTable
                         ->icon(Heroicon::DocumentArrowDown)
                         ->visible(fn (Consumer $record): bool => $record->cibil_document !== null)
                         ->url(fn (Consumer $record) => ConsumerResource::getUrl('report', ['record' => $record->id])),
-
-                    // Action::make('parse_cibil_report')
-                    //     ->icon(Heroicon::ArrowPathRoundedSquare)
-                    //     ->color('success')
-                    //     ->visible(fn (Consumer $record): bool => $record->cibil_document !== null)
-                    //     ->action(function (Consumer $record) {
-                    //         $text = Pdf::getText(Storage::path($record->cibil_document));
-
-                    //         $structuredData = app(CibilReportExtractorService::class)->extractReportData($text);
-                    //         $record->update([
-                    //             'cibil_parse_data' => $structuredData,
-                    //         ]);
-                    //         dd($structuredData);
-
-                    //         $user = Filament::auth()->user();
-                    //         event(new CibilReportUploaded($record, $user));
-                    //     }),
 
                     ViewAction::make(),
                     EditAction::make(),

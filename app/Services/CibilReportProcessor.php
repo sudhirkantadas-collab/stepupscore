@@ -1,0 +1,408 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AccountType;
+use Exception;
+use Illuminate\Support\Facades\Log;
+
+class CibilReportProcessor
+{
+    private const MINIMUM_OUTSTANDING_FOR_IMPROVEMENT = 75000;
+    private const DEFAULT_CIBIL_SCORE = 600;
+
+    public function process(?array $cibilData): array
+    {
+        if (! $cibilData) {
+            return [];
+        }
+
+        // dd($cibilData);
+
+        try {
+            $accounts = $this->categorizeAccounts($cibilData['accounts_list']['items'] ?? $cibilData['accounts_list'] ?? []);
+            $reportSummary = $this->generateReportSummary($accounts);
+            $scoringSummary = $this->generateScoringSummary($cibilData, $accounts);
+            $actionSteps = $this->generateActionSteps($accounts['active_accounts_list']);
+            $improvements = $this->generateImprovements($cibilData, $accounts, $reportSummary);
+
+            return array_merge($accounts, [
+                'report_summary' => $reportSummary,
+                'scoring_summary' => $scoringSummary,
+                'action_steps' => $actionSteps,
+                'improvements' => $improvements,
+            ]);
+        } catch (Exception $e) {
+            Log::error('CIBIL report processing failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return [];
+        }
+    }
+
+    private function categorizeAccounts(array $allAccounts): array
+    {
+        $activeAccounts = [];
+        $closedAccounts = [];
+        $negativeAccounts = [];
+
+        // Enhanced deduplication logic to handle OCR errors and similar accounts
+        $uniqueAccounts = $this->deduplicateAccounts($allAccounts);
+
+        foreach ($uniqueAccounts as $account) {
+            $currentBalance = $this->parseAmount($account['current_balance'] ?? '0');
+            $accountStatus = $account['account_status'] ?? '';
+
+            if (in_array($accountStatus, ['WrittenOff', 'Settled', 'SUBSubstandard', 'Defaulted', 'SuitFiled', 'Foreclosed'])) {
+                $negativeAccounts[] = $account;
+            } elseif ($currentBalance > 0) {
+                $activeAccounts[] = $account;
+            } else {
+                $closedAccounts[] = $account;
+            }
+        }
+
+        return [
+            'active_accounts_list' => $activeAccounts,
+            'closed_accounts_list' => $closedAccounts,
+            'negative_accounts_list' => $negativeAccounts,
+        ];
+    }
+
+    private function deduplicateAccounts(array $allAccounts): array
+    {
+        $uniqueAccounts = [];
+
+        foreach ($allAccounts as $account) {
+            $isDuplicate = false;
+            $accountKey = null;
+
+            // Check against existing accounts for duplicates
+            foreach ($uniqueAccounts as $key => $existingAccount) {
+                if ($this->areAccountsDuplicate($account, $existingAccount)) {
+                    $isDuplicate = true;
+                    $accountKey = $key;
+                    break;
+                }
+            }
+
+            if ($isDuplicate) {
+                // Keep the account with more complete information
+                if ($this->isMoreCompleteAccount($account, $uniqueAccounts[$accountKey])) {
+                    $uniqueAccounts[$accountKey] = $account;
+                }
+            } else {
+                // Add new unique account
+                $uniqueAccounts[] = $account;
+            }
+        }
+
+        return array_values($uniqueAccounts);
+    }
+
+    private function areAccountsDuplicate(array $account1, array $account2): bool
+    {
+        // Check if accounts are duplicates based on multiple criteria
+        $lenderMatch = ($account1['lender_name'] ?? '') === ($account2['lender_name'] ?? '');
+        $typeMatch = ($account1['account_type'] ?? '') === ($account2['account_type'] ?? '');
+        $sanctionMatch = ($account1['sanction_amount'] ?? '') === ($account2['sanction_amount'] ?? '');
+        $dateMatch = ($account1['open_date'] ?? '') === ($account2['open_date'] ?? '') ||
+                    abs(strtotime($account1['open_date'] ?? '1970-01-01') - strtotime($account2['open_date'] ?? '1970-01-01')) < 86400; // Within 1 day
+
+        // If core details match, check if account numbers are similar (OCR errors)
+        if ($lenderMatch && $typeMatch && $sanctionMatch && $dateMatch) {
+            $accountNum1 = $account1['account_number'] ?? '';
+            $accountNum2 = $account2['account_number'] ?? '';
+
+            // Exact match
+            if ($accountNum1 === $accountNum2) {
+                return true;
+            }
+
+            // Similar account numbers (allowing for OCR errors)
+            if ($this->areAccountNumbersSimilar($accountNum1, $accountNum2)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function areAccountNumbersSimilar(string $num1, string $num2): bool
+    {
+        // If lengths are very different, not similar
+        if (abs(strlen($num1) - strlen($num2)) > 2) {
+            return false;
+        }
+
+        // Calculate similarity - allow for 1-2 character differences
+        $distance = levenshtein($num1, $num2);
+        $maxLength = max(strlen($num1), strlen($num2));
+
+        // Allow up to 20% difference or max 3 characters for OCR errors
+        $allowedDistance = min(3, ceil($maxLength * 0.2));
+
+        return $distance <= $allowedDistance;
+    }
+
+    private function isMoreCompleteAccount(array $newAccount, array $existingAccount): bool
+    {
+        // Count non-empty fields to determine which account has more complete information
+        $newAccountFields = 0;
+        $existingAccountFields = 0;
+
+        $fieldsToCheck = [
+            'open_date', 'close_date', 'last_pay_date', 'sanction_amount',
+            'emi', 'current_balance', 'overdue_amount', 'account_status',
+            'payment_history_24_months', 'total_dpd', 'term_months', 'rate_of_interest'
+        ];
+
+        foreach ($fieldsToCheck as $field) {
+            if (!empty($newAccount[$field] ?? null) && $newAccount[$field] !== '0' && $newAccount[$field] !== 'null') {
+                $newAccountFields++;
+            }
+            if (!empty($existingAccount[$field] ?? null) && $existingAccount[$field] !== '0' && $existingAccount[$field] !== 'null') {
+                $existingAccountFields++;
+            }
+        }
+
+        return $newAccountFields > $existingAccountFields;
+    }
+
+    private function generateReportSummary(array $accounts): array
+    {
+        $activeAccounts = $accounts['active_accounts_list'];
+        $closedAccounts = $accounts['closed_accounts_list'];
+
+        $totals = [
+            'secured_amount' => 0,
+            'unsecured_amount' => 0,
+            'housing_lap_loan' => 0,
+            'personal_business_loan' => 0,
+            'credit_card' => 0,
+            'consumer_loan' => 0,
+            'wo_sett_suit_count' => 0,
+            'wo_sett_suit_amount' => 0,
+        ];
+
+        foreach ($activeAccounts as $account) {
+            $outstanding = $this->parseAmount($account['current_balance'] ?? '0');
+            $accountType = AccountType::classifyAccount($account);
+            $paymentHistory = strtoupper($account['payment_history_24_months'] ?? '');
+
+            // Categorize by loan type
+            switch ($accountType->value) {
+                case 'housing_loan':
+                case 'loan_against_property':
+                    $totals['housing_lap_loan'] += $outstanding;
+                    $totals['secured_amount'] += $outstanding;
+                    break;
+                case 'personal_loan':
+                case 'business_loan':
+                    $totals['personal_business_loan'] += $outstanding;
+                    $totals['unsecured_amount'] += $outstanding;
+                    break;
+                case 'credit_card':
+                    $totals['credit_card'] += $outstanding;
+                    $totals['unsecured_amount'] += $outstanding;
+                    break;
+                case 'consumer_loan':
+                case 'consumer_goods_finance':
+                    $totals['consumer_loan'] += $outstanding;
+                    $totals['unsecured_amount'] += $outstanding;
+                    break;
+                case 'gold_loan':
+                case 'vehicle_loan':
+                    $totals['secured_amount'] += $outstanding;
+                    break;
+                default:
+                    $totals['unsecured_amount'] += $outstanding;
+                    break;
+            }
+
+            // Check for negative status
+            if (strpos($paymentHistory, 'SUIT') !== false ||
+                strpos($paymentHistory, 'SETT') !== false ||
+                strpos($paymentHistory, 'WO') !== false) {
+                $totals['wo_sett_suit_count']++;
+                $totals['wo_sett_suit_amount'] += $outstanding;
+            }
+        }
+
+        $totalOutstanding = $totals['secured_amount'] + $totals['unsecured_amount'];
+
+        return [
+            'active_accounts' => count($activeAccounts),
+            'closed_accounts' => count($closedAccounts),
+            'total_accounts' => count($activeAccounts) + count($closedAccounts),
+            'total_loan_outstanding' => number_format($totalOutstanding, 0),
+            'secured_amount' => number_format($totals['secured_amount'], 0),
+            'unsecured_amount' => number_format($totals['unsecured_amount'], 0),
+            'housing_lap_loan' => number_format($totals['housing_lap_loan'], 0),
+            'personal_business_loan' => number_format($totals['personal_business_loan'], 0),
+            'credit_card' => number_format($totals['credit_card'], 0),
+            'consumer_loan' => number_format($totals['consumer_loan'], 0),
+            'wo_sett_suit_count' => (string) $totals['wo_sett_suit_count'],
+            'wo_sett_suit_amount' => number_format($totals['wo_sett_suit_amount'], 0),
+        ];
+    }
+
+    private function generateScoringSummary(array $cibilData, array $accounts): array
+    {
+        $activeAccounts = $accounts['active_accounts_list'];
+        $currentScore = $cibilData['cibil_score'] ?? self::DEFAULT_CIBIL_SCORE;
+
+        // Calculate DPD from payment history
+        $totalDpd = 0;
+        foreach ($activeAccounts as $account) {
+            $paymentHistory = $account['payment_history_24_months'] ?? '';
+            $dpdMatches = [];
+            preg_match_all('/\d+/', $paymentHistory, $dpdMatches);
+            $dpdValues = array_slice($dpdMatches[0] ?? [], 0, 12);
+            foreach ($dpdValues as $dpd) {
+                if ((int) $dpd > 0) {
+                    $totalDpd += (int) $dpd;
+                }
+            }
+        }
+
+        // Simple score prediction logic
+        $score1Month = $currentScore + rand(2, 8);
+        $score2Months = $score1Month + rand(5, 12);
+
+        return [
+            'dpd_recent_12_months' => (string) $totalDpd,
+            'score_prediction_1_month' => (string) max(300, min(900, $score1Month)),
+            'score_prediction_2_months' => (string) max(300, min(900, $score2Months)),
+        ];
+    }
+
+    private function generateActionSteps(array $activeAccounts): array
+    {
+        $actionSteps = [];
+
+        foreach ($activeAccounts as $account) {
+            $overdueAmount = $this->parseAmount($account['overdue_amount'] ?? '0');
+
+            if ($overdueAmount > 1) {
+                $actionSteps[] = [
+                    'bank_name' => $account['bank_name'] ?? 'N/A',
+                    'account_number' => $account['account_number'] ?? 'N/A',
+                    'account_type' => $account['account_type'] ?? 'N/A',
+                    'overdue_amount' => number_format($overdueAmount, 0),
+                    'total_outstanding' => $account['current_balance'] ?? '0',
+                    'days_past_due' => $account['days_past_due'] ?? 'N/A',
+                    'action_required' => 'Pay overdue amount immediately',
+                ];
+            }
+        }
+
+        return $actionSteps;
+    }
+
+    private function generateImprovements(array $cibilData, array $accounts, array $reportSummary): array
+    {
+        $activeAccounts = $accounts['active_accounts_list'];
+        $currentScore = $cibilData['cibil_score'] ?? self::DEFAULT_CIBIL_SCORE;
+        $totalOutstanding = $this->parseAmount($reportSummary['total_loan_outstanding']);
+        $totalOverdue = $this->calculateTotalOverdue($activeAccounts);
+
+        $fasterMethod = $this->generateMethod($totalOutstanding, $totalOverdue, $currentScore);
+        $normalMethod = [];
+        $scoreMin = max(300, $currentScore - 5);
+        $scoreMax = min(900, $currentScore + 5);
+        foreach ($fasterMethod as $step) {
+            $normalMethod[] = [
+                'action' => "Continue Regular Payments",
+                'score' => $scoreMin . '-' . $scoreMax,
+                'months' => $step['months'],
+            ];
+        }
+
+        return [
+            'faster_method' => $fasterMethod,
+            'normal_method' => $normalMethod,
+        ];
+    }
+
+    private function generateMethod(float $totalOutstanding, float $totalOverdue, int $currentScore): array
+    {
+        // Faster method logic
+        $steps = [];
+        $scoreMin = $currentScore;
+        $scoreMax = $currentScore;
+        $month = 1;
+
+        // Clear overdue if any
+        if ($totalOverdue > 0) {
+            $scoreMin += 20;
+            $scoreMax += 30;
+            $steps[] = [
+                'action' => "Pay total overdue ₹" . number_format($totalOverdue, 0),
+                'score' => $scoreMin . '-' . $scoreMax,
+                'months' => $month,
+            ];
+            $month++;
+        }
+
+        // Determine strategy based on outstanding amount
+        if ($totalOutstanding >= self::MINIMUM_OUTSTANDING_FOR_IMPROVEMENT) {
+            // Use existing balance strategy
+            $this->addPaymentSteps($steps, $totalOutstanding, $scoreMin, $scoreMax, $month);
+        } else {
+            // New loan strategy - insufficient outstanding amount
+            $newLoanAmount = self::MINIMUM_OUTSTANDING_FOR_IMPROVEMENT - $totalOutstanding;
+            $steps[] = [
+                'action' => "Take new gold/vehicle loan ₹" . number_format($newLoanAmount, 0) . " (secured)",
+                'score' => $scoreMin . '-' . $scoreMax,
+                'months' => $month,
+            ];
+            $month++;
+
+            // Use the improved total outstanding for payment strategy
+            $this->addPaymentSteps($steps, self::MINIMUM_OUTSTANDING_FOR_IMPROVEMENT, $scoreMin, $scoreMax, $month);
+        }
+
+        return $steps;
+    }
+
+    private function addPaymentSteps(array &$steps, float $totalAmount, int &$scoreMin, int &$scoreMax, int $startMonth): void
+    {
+        // Only for faster method now
+        $paymentCount = 4;
+        $percentages = [30, 30, 20, 10];
+        $scoreBoosts = [15, 12, 10, 8];
+
+        for ($i = 0; $i < $paymentCount; $i++) {
+            $month = $startMonth + $i;
+            $scoreMin += $scoreBoosts[$i];
+            $scoreMax += $scoreBoosts[$i] + 10;
+            $payment = ($totalAmount * $percentages[$i]) / 100;
+
+            $steps[] = [
+                'action' => "Pay {$percentages[$i]}% (₹" . number_format($payment, 0) . ") of outstanding",
+                'score' => min(900, $scoreMin) . '-' . min(900, $scoreMax),
+                'months' => $month,
+            ];
+        }
+    }
+
+    private function calculateTotalOverdue(array $activeAccounts): float
+    {
+        $total = 0;
+        foreach ($activeAccounts as $account) {
+            $total += $this->parseAmount($account['overdue_amount'] ?? '0');
+        }
+
+        return $total;
+    }
+
+    private function parseAmount(string $amountStr): float
+    {
+        $cleanAmount = preg_replace('/[^\d.-]/', '', $amountStr);
+
+        return (float) $cleanAmount;
+    }
+}

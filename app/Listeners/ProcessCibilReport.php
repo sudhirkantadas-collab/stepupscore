@@ -6,7 +6,7 @@ use App\Enums\ConsumerCibilReportStatus;
 use App\Events\CibilReportUploaded;
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
 use App\Models\CibilProcessingLog;
-use App\Services\CibilReportExtractorService;
+use App\Services\CibilReportExtractor;
 use Exception;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -14,15 +14,16 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Spatie\PdfToText\Pdf;
 use Throwable;
 
 class ProcessCibilReport implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    public $timeout = 600; // 10 minutes
+
     public function __construct(
-        private CibilReportExtractorService $extractorService
+        private CibilReportExtractor $extractorService
     ) {}
 
     public function handle(CibilReportUploaded $event): void
@@ -64,9 +65,7 @@ class ProcessCibilReport implements ShouldQueue
                 throw new Exception('CIBIL report document not found');
             }
 
-            $pdfText = Pdf::getText(Storage::path($consumer->cibil_document));
-
-            $structuredData = $this->extractorService->extractReportData($pdfText);
+            $structuredData = $this->extractorService->extractReportData($consumer->cibil_document);
 
             $endTime = microtime(true);
             $processingTime = $endTime - $startTime;
