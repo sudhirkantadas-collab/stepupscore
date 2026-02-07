@@ -20,7 +20,20 @@ class ProcessCibilReport implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public $timeout = 600; // 10 minutes
+    /**
+     * Maximum number of retry attempts
+     */
+    public int $tries = 1;
+
+    /**
+     * Backoff intervals in seconds between retries
+     */
+    public array $backoff = [30, 60, 120];
+
+    /**
+     * Job timeout in seconds (10 minutes)
+     */
+    public int $timeout = 600;
 
     public function __construct(
         private CibilReportExtractor $extractorService
@@ -123,12 +136,14 @@ class ProcessCibilReport implements ShouldQueue
 
             Log::error('CIBIL report processing failed', [
                 'consumer_id' => $consumer->id,
+                'attempt' => $this->attempts(),
+                'max_tries' => $this->tries,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            // Release the job back to the queue for retry
-            $this->release(30); // Retry after 30 seconds
+            // Re-throw to let Laravel handle retry with backoff
+            throw $e;
         }
     }
 

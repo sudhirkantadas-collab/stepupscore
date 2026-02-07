@@ -18,7 +18,8 @@ return [
             'version' => env('ANTHROPIC_API_VERSION', '2023-06-01'),
             'default_thinking_budget' => env('ANTHROPIC_DEFAULT_THINKING_BUDGET', 1024),
             // Include beta strings as a comma separated list.
-            'anthropic_beta' => env('ANTHROPIC_BETA', null),
+            'anthropic_beta' => env('ANTHROPIC_BETA', 'structured-outputs-2025-11-13'),
+            'model' => env('ANTHROPIC_MODEL', 'claude-haiku-4-5-20251001'),
         ],
         'ollama' => [
             'url' => env('OLLAMA_URL', 'http://localhost:11434'),
@@ -61,7 +62,7 @@ return [
         ],
         'bedrock' => [ // Key should match Bedrock::KEY
             'region' => env('AWS_BEDROCK_REGION', 'eu-north-1'),
-            'model' => env('AWS_BEDROCK_MODEL', 'amazon.nova-lite-v1:0'),
+            'model' => env('AWS_BEDROCK_MODEL', 'eu.amazon.nova-pro-v1:0'),
 
             // Set to true to ignore other auth configuration and use the AWS SDK default credential chain
             // read more at https://docs.aws.amazon.com/sdk-for-php/v3/developer-guide/guide_credentials_default_chain.html

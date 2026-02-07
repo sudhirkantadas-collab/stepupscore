@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AccountType;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class CibilReportProcessor
 {
@@ -51,13 +52,15 @@ class CibilReportProcessor
         // Enhanced deduplication logic to handle OCR errors and similar accounts
         $uniqueAccounts = $this->deduplicateAccounts($allAccounts);
 
-        foreach ($uniqueAccounts as $account) {
+        foreach ($allAccounts as $account) {
             $currentBalance = $this->parseAmount($account['current_balance'] ?? '0');
             $accountStatus = $account['account_status'] ?? '';
 
             if (in_array($accountStatus, ['WrittenOff', 'Settled', 'SUBSubstandard', 'Defaulted', 'SuitFiled', 'Foreclosed'])) {
                 $negativeAccounts[] = $account;
-            } elseif ($currentBalance > 0) {
+            }
+
+            if ($currentBalance > 0) {
                 $activeAccounts[] = $account;
             } else {
                 $closedAccounts[] = $account;
@@ -74,6 +77,7 @@ class CibilReportProcessor
     private function deduplicateAccounts(array $allAccounts): array
     {
         $uniqueAccounts = [];
+        $duplicatesFound = 0;
 
         foreach ($allAccounts as $account) {
             $isDuplicate = false;
@@ -89,8 +93,13 @@ class CibilReportProcessor
             }
 
             if ($isDuplicate) {
+                $duplicatesFound++;
                 // Keep the account with more complete information
                 if ($this->isMoreCompleteAccount($account, $uniqueAccounts[$accountKey])) {
+                    Log::debug('Replacing duplicate account with more complete version', [
+                        'account_number' => $account['account_number'] ?? 'N/A',
+                        'lender' => $account['lender_name'] ?? 'N/A',
+                    ]);
                     $uniqueAccounts[$accountKey] = $account;
                 }
             } else {
@@ -99,28 +108,41 @@ class CibilReportProcessor
             }
         }
 
+        if ($duplicatesFound > 0) {
+            Log::info('Deduplication completed', [
+                'total_accounts' => count($allAccounts),
+                'duplicates_found' => $duplicatesFound,
+                'unique_accounts' => count($uniqueAccounts),
+            ]);
+        }
+
         return array_values($uniqueAccounts);
     }
 
     private function areAccountsDuplicate(array $account1, array $account2): bool
     {
+        // Normalize and compare account numbers first (most reliable identifier)
+        $accountNum1 = $this->normalizeAccountNumber($account1['account_number'] ?? '');
+        $accountNum2 = $this->normalizeAccountNumber($account2['account_number'] ?? '');
+
+        // Exact account number match is always a duplicate
+        if (! empty($accountNum1) && $accountNum1 === $accountNum2) {
+            return true;
+        }
+
         // Check if accounts are duplicates based on multiple criteria
-        $lenderMatch = ($account1['lender_name'] ?? '') === ($account2['lender_name'] ?? '');
-        $typeMatch = ($account1['account_type'] ?? '') === ($account2['account_type'] ?? '');
-        $sanctionMatch = ($account1['sanction_amount'] ?? '') === ($account2['sanction_amount'] ?? '');
-        $dateMatch = ($account1['open_date'] ?? '') === ($account2['open_date'] ?? '') ||
-                    abs(strtotime($account1['open_date'] ?? '1970-01-01') - strtotime($account2['open_date'] ?? '1970-01-01')) < 86400; // Within 1 day
+        $lenderMatch = $this->areLenderNamesSimilar(
+            $account1['lender_name'] ?? '',
+            $account2['lender_name'] ?? ''
+        );
+        $typeMatch = $this->normalizeAccountType($account1['account_type'] ?? '') ===
+                     $this->normalizeAccountType($account2['account_type'] ?? '');
+        $sanctionMatch = $this->parseAmount($account1['sanction_amount'] ?? '0') ===
+                        $this->parseAmount($account2['sanction_amount'] ?? '0');
+        $dateMatch = $this->areDatesClose($account1['open_date'] ?? '', $account2['open_date'] ?? '');
 
         // If core details match, check if account numbers are similar (OCR errors)
         if ($lenderMatch && $typeMatch && $sanctionMatch && $dateMatch) {
-            $accountNum1 = $account1['account_number'] ?? '';
-            $accountNum2 = $account2['account_number'] ?? '';
-
-            // Exact match
-            if ($accountNum1 === $accountNum2) {
-                return true;
-            }
-
             // Similar account numbers (allowing for OCR errors)
             if ($this->areAccountNumbersSimilar($accountNum1, $accountNum2)) {
                 return true;
@@ -128,6 +150,69 @@ class CibilReportProcessor
         }
 
         return false;
+    }
+
+    private function normalizeAccountNumber(string $accountNumber): string
+    {
+        return preg_replace('/[^a-zA-Z0-9]/', '', strtoupper($accountNumber));
+    }
+
+    private function areLenderNamesSimilar(string $lender1, string $lender2): bool
+    {
+        // Normalize: uppercase, remove common suffixes, trim
+        $normalize = function (string $name): string {
+            $name = Str::upper(trim($name));
+            // Remove common suffixes
+            $suffixes = ['LTD', 'LIMITED', 'PVT', 'PRIVATE', 'BANK', 'FINANCE', 'FINANCIAL', 'SERVICES', 'CO', 'COMPANY'];
+            foreach ($suffixes as $suffix) {
+                $name = preg_replace('/\b' . $suffix . '\b\.?/', '', $name);
+            }
+            // Remove extra spaces and punctuation
+            $name = preg_replace('/[^A-Z0-9]/', '', $name);
+
+            return $name;
+        };
+
+        $normalized1 = $normalize($lender1);
+        $normalized2 = $normalize($lender2);
+
+        // Exact match after normalization
+        if ($normalized1 === $normalized2) {
+            return true;
+        }
+
+        // One contains the other (e.g., "HDFC" matches "HDFCBANK")
+        if (! empty($normalized1) && ! empty($normalized2)) {
+            if (str_contains($normalized1, $normalized2) || str_contains($normalized2, $normalized1)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeAccountType(string $type): string
+    {
+        return Str::upper(preg_replace('/[^a-zA-Z]/', '', $type));
+    }
+
+    private function areDatesClose(string $date1, string $date2): bool
+    {
+        if (empty($date1) && empty($date2)) {
+            return true;
+        }
+        if (empty($date1) || empty($date2)) {
+            return false;
+        }
+
+        $timestamp1 = strtotime($date1);
+        $timestamp2 = strtotime($date2);
+
+        if ($timestamp1 === false || $timestamp2 === false) {
+            return $date1 === $date2;
+        }
+
+        return abs($timestamp1 - $timestamp2) < 86400; // Within 1 day
     }
 
     private function areAccountNumbersSimilar(string $num1, string $num2): bool
@@ -156,14 +241,14 @@ class CibilReportProcessor
         $fieldsToCheck = [
             'open_date', 'close_date', 'last_pay_date', 'sanction_amount',
             'emi', 'current_balance', 'overdue_amount', 'account_status',
-            'payment_history_24_months', 'total_dpd', 'term_months', 'rate_of_interest'
+            'payment_history_24_months', 'total_dpd', 'term_months', 'rate_of_interest',
         ];
 
         foreach ($fieldsToCheck as $field) {
-            if (!empty($newAccount[$field] ?? null) && $newAccount[$field] !== '0' && $newAccount[$field] !== 'null') {
+            if (! empty($newAccount[$field] ?? null) && $newAccount[$field] !== '0' && $newAccount[$field] !== 'null') {
                 $newAccountFields++;
             }
-            if (!empty($existingAccount[$field] ?? null) && $existingAccount[$field] !== '0' && $existingAccount[$field] !== 'null') {
+            if (! empty($existingAccount[$field] ?? null) && $existingAccount[$field] !== '0' && $existingAccount[$field] !== 'null') {
                 $existingAccountFields++;
             }
         }
@@ -192,33 +277,42 @@ class CibilReportProcessor
             $accountType = AccountType::classifyAccount($account);
             $paymentHistory = strtoupper($account['payment_history_24_months'] ?? '');
 
-            // Categorize by loan type
-            switch ($accountType->value) {
-                case 'housing_loan':
-                case 'loan_against_property':
-                    $totals['housing_lap_loan'] += $outstanding;
-                    $totals['secured_amount'] += $outstanding;
-                    break;
-                case 'personal_loan':
-                case 'business_loan':
-                    $totals['personal_business_loan'] += $outstanding;
-                    $totals['unsecured_amount'] += $outstanding;
-                    break;
-                case 'credit_card':
+            // Categorize by loan type using actual AccountType enum values
+            switch ($accountType) {
+                case AccountType::CREDIT_CARD:
                     $totals['credit_card'] += $outstanding;
                     $totals['unsecured_amount'] += $outstanding;
                     break;
-                case 'consumer_loan':
-                case 'consumer_goods_finance':
-                    $totals['consumer_loan'] += $outstanding;
-                    $totals['unsecured_amount'] += $outstanding;
-                    break;
-                case 'gold_loan':
-                case 'vehicle_loan':
+                case AccountType::GOLD_LOAN:
+                case AccountType::GOLD_LOAN_CC:
                     $totals['secured_amount'] += $outstanding;
                     break;
+                case AccountType::CASH_CREDIT:
+                    // Cash credit is typically secured
+                    $totals['secured_amount'] += $outstanding;
+                    break;
+                case AccountType::TERM_LOAN:
                 default:
-                    $totals['unsecured_amount'] += $outstanding;
+                    // Classify term loans based on account_type string for more granularity
+                    $accountTypeStr = strtolower($account['account_type'] ?? '');
+                    if (str_contains($accountTypeStr, 'home') || str_contains($accountTypeStr, 'housing') || str_contains($accountTypeStr, 'property') || str_contains($accountTypeStr, 'lap')) {
+                        $totals['housing_lap_loan'] += $outstanding;
+                        $totals['secured_amount'] += $outstanding;
+                    } elseif (str_contains($accountTypeStr, 'vehicle') || str_contains($accountTypeStr, 'auto') || str_contains($accountTypeStr, 'car') || str_contains($accountTypeStr, 'two wheeler')) {
+                        $totals['secured_amount'] += $outstanding;
+                    } elseif (str_contains($accountTypeStr, 'personal')) {
+                        $totals['personal_business_loan'] += $outstanding;
+                        $totals['unsecured_amount'] += $outstanding;
+                    } elseif (str_contains($accountTypeStr, 'business')) {
+                        $totals['personal_business_loan'] += $outstanding;
+                        $totals['unsecured_amount'] += $outstanding;
+                    } elseif (str_contains($accountTypeStr, 'consumer') || str_contains($accountTypeStr, 'durables')) {
+                        $totals['consumer_loan'] += $outstanding;
+                        $totals['unsecured_amount'] += $outstanding;
+                    } else {
+                        // Default unknown term loans to unsecured
+                        $totals['unsecured_amount'] += $outstanding;
+                    }
                     break;
             }
 
@@ -315,7 +409,7 @@ class CibilReportProcessor
         $scoreMax = min(900, $currentScore + 5);
         foreach ($fasterMethod as $step) {
             $normalMethod[] = [
-                'action' => "Continue Regular Payments",
+                'action' => 'Continue Regular Payments',
                 'score' => $scoreMin . '-' . $scoreMax,
                 'months' => $step['months'],
             ];
@@ -340,7 +434,7 @@ class CibilReportProcessor
             $scoreMin += 20;
             $scoreMax += 30;
             $steps[] = [
-                'action' => "Pay total overdue ₹" . number_format($totalOverdue, 0),
+                'action' => 'Pay total overdue ₹' . number_format($totalOverdue, 0),
                 'score' => $scoreMin . '-' . $scoreMax,
                 'months' => $month,
             ];
@@ -355,7 +449,7 @@ class CibilReportProcessor
             // New loan strategy - insufficient outstanding amount
             $newLoanAmount = self::MINIMUM_OUTSTANDING_FOR_IMPROVEMENT - $totalOutstanding;
             $steps[] = [
-                'action' => "Take new gold/vehicle loan ₹" . number_format($newLoanAmount, 0) . " (secured)",
+                'action' => 'Take new gold/vehicle loan ₹' . number_format($newLoanAmount, 0) . ' (secured)',
                 'score' => $scoreMin . '-' . $scoreMax,
                 'months' => $month,
             ];
@@ -382,7 +476,7 @@ class CibilReportProcessor
             $payment = ($totalAmount * $percentages[$i]) / 100;
 
             $steps[] = [
-                'action' => "Pay {$percentages[$i]}% (₹" . number_format($payment, 0) . ") of outstanding",
+                'action' => "Pay {$percentages[$i]}% (₹" . number_format($payment, 0) . ') of outstanding',
                 'score' => min(900, $scoreMin) . '-' . min(900, $scoreMax),
                 'months' => $month,
             ];

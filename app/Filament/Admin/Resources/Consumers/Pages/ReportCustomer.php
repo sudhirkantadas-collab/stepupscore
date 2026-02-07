@@ -4,7 +4,6 @@ namespace App\Filament\Admin\Resources\Consumers\Pages;
 
 use App\Events\CibilReportUploaded;
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
-use App\Services\CibilReportExtractor;
 use App\Services\CibilReportProcessor;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Filament\Actions\Action;
@@ -65,9 +64,33 @@ class ReportCustomer extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('reparse')
+                ->label('Reparse CIBIL Report')
+                ->icon(Heroicon::ArrowPathRoundedSquare)
+                ->color('warning')
+                ->action(function () {
+                    $user = Filament::auth()->user();
+                    event(new CibilReportUploaded($this->record, $user));
+
+                    // $structuredData = app(CibilReportExtractor::class)->extractReportData($this->record->cibil_document);
+                    // $this->record->update([
+                    //     'cibil_parse_data' => $structuredData,
+                    // ]);
+                    // dd($structuredData);
+
+                    // $user = Filament::auth()->user();
+                    // event(new CibilReportUploaded($this->record, $user));
+
+                    Notification::make()
+                        ->success()
+                        ->title('CIBIL Report Uploaded')
+                        ->body('The CIBIL report processing has started. Please wait for the report to be processed.')
+                        ->send();
+                }),
+
             ActionGroup::make([
-                Action::make('download_uploaded_pdf')
-                    ->label('Download Uploaded PDF')
+                Action::make('download_uploaded_cibil')
+                    ->label('Uploaded CIBIL')
                     ->icon(Heroicon::DocumentArrowDown)
                     ->color('secondary')
                     ->action(function () {
@@ -82,35 +105,11 @@ class ReportCustomer extends Page
                             ->body('The uploaded CIBIL report file could not be found.')
                             ->send();
                     }),
-                Action::make('download_report_pdf')
-                    ->label('Download Report PDF')
+                Action::make('download_processed_report')
+                    ->label('Processed Report')
                     ->icon(Heroicon::DocumentArrowDown)
                     ->color('primary')
                     ->action('downloadPdf'),
-
-                Action::make('reparse')
-                    ->label('Reparse CIBIL Report')
-                    ->icon(Heroicon::ArrowPathRoundedSquare)
-                    ->color('warning')
-                    ->action(function () {
-                        $user = Filament::auth()->user();
-                        event(new CibilReportUploaded($this->record, $user));
-
-                        // $structuredData = app(CibilReportExtractor::class)->extractReportData($this->record->cibil_document);
-                        // $this->record->update([
-                        //     'cibil_parse_data' => $structuredData,
-                        // ]);
-                        // dd($structuredData);
-
-                        // $user = Filament::auth()->user();
-                        // event(new CibilReportUploaded($this->record, $user));
-
-                        Notification::make()
-                            ->success()
-                            ->title('CIBIL Report Uploaded')
-                            ->body('The CIBIL report processing has started. Please wait for the report to be processed.')
-                            ->send();
-                    }),
             ])
                 ->label('Download')
                 ->button()
