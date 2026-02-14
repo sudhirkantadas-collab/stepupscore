@@ -1,40 +1,37 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Extractors;
 
+use App\Contracts\CibilReportExtractor;
+use App\Models\Consumer;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Prism\Prism\Enums\Provider;
 use Prism\Prism\Exceptions\PrismException;
-use Prism\Prism\Prism;
 use Prism\Prism\Schema\ArraySchema;
 use Prism\Prism\Schema\EnumSchema;
 use Prism\Prism\Schema\NumberSchema;
 use Prism\Prism\Schema\ObjectSchema;
 use Prism\Prism\Schema\StringSchema;
-use Prism\Prism\ValueObjects\Media\Document;
-use Prism\Prism\ValueObjects\Messages\SystemMessage;
-use Prism\Prism\ValueObjects\Messages\UserMessage;
 
-class CibilReportExtractorClaude
+abstract class BaseCibilReportExtractor
 {
-    private const TIMEOUT_SECONDS = 240;
+    protected const TIMEOUT_SECONDS = 240;
 
-    private const MAX_TOKENS_ACCOUNTS = 10000;
+    protected const MAX_TOKENS_ACCOUNTS = 10000;
 
-    private string $model = '';
+    protected string $model = '';
 
     public function __construct()
     {
-        $this->model = config('prism.providers.anthropic.model', 'claude-haiku-4-5-20251001');
-        Log::info('Initialized CibilReportExtractor with model: ' . $this->model);
+        $this->model = $this->getDefaultModel();
+        Log::info('Initialized ' . static::class . ' with model: ' . $this->model);
     }
 
-    public function extractReportData(string $pdfFile): ?array
+    public function extract(Consumer $consumer): ?array
     {
         try {
-            $pdfFilePath = Storage::path($pdfFile);
+            $pdfFilePath = Storage::path($consumer->cibil_document);
 
             if (! file_exists($pdfFilePath)) {
                 throw new Exception("PDF file not found: {$pdfFilePath}");
@@ -67,88 +64,13 @@ class CibilReportExtractorClaude
         }
     }
 
-    private function extractBasicInformation(string $pdfFilePath): ?array
-    {
-        try {
-            $schema = $this->buildBasicInfoSchema();
+    abstract protected function getDefaultModel(): string;
 
-            $response = Prism::structured()
-                ->using(Provider::Anthropic, $this->model)
-                ->withSystemPrompt(
-                    (new SystemMessage(
-                        content: view('prompts.cibil-extract-basic-info')->render()
-                    ))->withProviderOptions(['cacheType' => 'ephemeral', 'cacheTtl' => '1h'])
-                )
-                ->withSchema($schema)
-                ->withMessages([
-                    (new UserMessage(
-                        content: 'Please analyze this attached CIBIL report PDF and extract ONLY the basic information (personal details, report metadata) according to the system instructions.',
-                        additionalContent: [
-                            Document::fromLocalPath(
-                                path: $pdfFilePath,
-                                title: 'CIBILReport'
-                            ),
-                        ]
-                    ))->withProviderOptions(['cacheType' => 'ephemeral']),
-                ])
-                ->withClientOptions([
-                    'timeout' => self::TIMEOUT_SECONDS,
-                ])
-                ->asStructured();
+    abstract protected function extractBasicInformation(string $pdfFilePath): ?array;
 
-            return $response->structured;
-        } catch (Exception $e) {
-            Log::error('Basic information extraction failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+    abstract protected function extractAccountsList(string $pdfFilePath): ?array;
 
-            return null;
-        }
-    }
-
-    private function extractAccountsList(string $pdfFilePath): ?array
-    {
-        try {
-            $schema = $this->buildAccountsSchema();
-
-            $response = Prism::structured()
-                ->using(Provider::Anthropic, $this->model)
-                ->withMaxTokens(self::MAX_TOKENS_ACCOUNTS)
-                ->withSystemPrompt(
-                    (new SystemMessage(
-                        content: view('prompts.cibil-extract-all-accounts')->render()
-                    ))->withProviderOptions(['cacheType' => 'ephemeral', 'cacheTtl' => '1h'])
-                )
-                ->withSchema($schema)
-                ->withMessages([
-                    (new UserMessage(
-                        content: 'Please analyze the attached CIBIL report PDF and extract ALL account details. Look for all credit accounts, loans, credit cards, and other financial accounts mentioned in the document. Return all accounts as a JSON array with complete details for each account.',
-                        additionalContent: [
-                            Document::fromLocalPath(
-                                path: $pdfFilePath,
-                                title: 'CIBILReport'
-                            ),
-                        ]
-                    ))->withProviderOptions(['cacheType' => 'ephemeral']),
-                ])
-                ->withClientOptions([
-                    'timeout' => self::TIMEOUT_SECONDS,
-                ])
-                ->asStructured();
-
-            return $response->structured;
-        } catch (Exception $e) {
-            Log::error('Accounts list extraction failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return null;
-        }
-    }
-
-    private function normalizeAccountsList(mixed $response): array
+    protected function normalizeAccountsList(mixed $response): array
     {
         if ($response === null) {
             return [];
@@ -189,7 +111,7 @@ class CibilReportExtractorClaude
         return [];
     }
 
-    private function buildBasicInfoSchema(): ObjectSchema
+    protected function buildBasicInfoSchema(): ObjectSchema
     {
         return new ObjectSchema(
             name: 'basic_cibil_info',
@@ -212,7 +134,7 @@ class CibilReportExtractorClaude
         );
     }
 
-    private function buildAccountsSchema(): ArraySchema
+    protected function buildAccountsSchema(): ArraySchema
     {
         return new ArraySchema(
             name: 'accounts_list',

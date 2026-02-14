@@ -12,13 +12,14 @@ return [
             'api_key' => env('OPENAI_API_KEY', ''),
             'organization' => env('OPENAI_ORGANIZATION', null),
             'project' => env('OPENAI_PROJECT', null),
+            'model' => env('OPENAI_MODEL', 'gpt-3.5-turbo'),
         ],
         'anthropic' => [
             'api_key' => env('ANTHROPIC_API_KEY', ''),
             'version' => env('ANTHROPIC_API_VERSION', '2023-06-01'),
             'default_thinking_budget' => env('ANTHROPIC_DEFAULT_THINKING_BUDGET', 1024),
             // Include beta strings as a comma separated list.
-            'anthropic_beta' => env('ANTHROPIC_BETA', 'structured-outputs-2025-11-13'),
+            // 'anthropic_beta' => env('ANTHROPIC_BETA', 'structured-outputs-2025-11-13'),
             'model' => env('ANTHROPIC_MODEL', 'claude-haiku-4-5-20251001'),
         ],
         'ollama' => [

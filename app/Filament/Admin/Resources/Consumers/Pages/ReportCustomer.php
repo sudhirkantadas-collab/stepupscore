@@ -42,7 +42,7 @@ class ReportCustomer extends Page
         $reportDate = $data['report_date'] ?? now()->format('d-m-Y');
 
         // Generate filename
-        $filename = 'CIBIL_Report_' . str_replace(' ', '_', $customerName) . '_' . str_replace('/', '-', $reportDate) . '.pdf';
+        $filename = 'CIBIL_Report_' . str_replace([' ', '/'], '_', $customerName) . '_' . str_replace('/', '-', $reportDate) . '.pdf';
 
         // Generate PDF with proper UTF-8 encoding
         $pdf = Pdf::loadView('filament.admin.resources.consumers.pages.report-customer-pdf', [
@@ -71,15 +71,6 @@ class ReportCustomer extends Page
                 ->action(function () {
                     $user = Filament::auth()->user();
                     event(new CibilReportUploaded($this->record, $user));
-
-                    // $structuredData = app(CibilReportExtractor::class)->extractReportData($this->record->cibil_document);
-                    // $this->record->update([
-                    //     'cibil_parse_data' => $structuredData,
-                    // ]);
-                    // dd($structuredData);
-
-                    // $user = Filament::auth()->user();
-                    // event(new CibilReportUploaded($this->record, $user));
 
                     Notification::make()
                         ->success()

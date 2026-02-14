@@ -2,11 +2,11 @@
 
 namespace App\Listeners;
 
+use App\Contracts\CibilReportExtractor;
 use App\Enums\ConsumerCibilReportStatus;
 use App\Events\CibilReportUploaded;
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
 use App\Models\CibilProcessingLog;
-use App\Services\CibilReportExtractor;
 use Exception;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -78,7 +78,7 @@ class ProcessCibilReport implements ShouldQueue
                 throw new Exception('CIBIL report document not found');
             }
 
-            $structuredData = $this->extractorService->extractReportData($consumer->cibil_document);
+            $structuredData = $this->extractorService->extract($consumer);
 
             $endTime = microtime(true);
             $processingTime = $endTime - $startTime;
