@@ -2,7 +2,6 @@
 
 namespace App\Services\Extractors;
 
-use App\Contracts\CibilReportExtractor;
 use App\Models\Consumer;
 use Exception;
 use Illuminate\Support\Facades\Log;
@@ -157,7 +156,6 @@ abstract class BaseCibilReportExtractor
                     new StringSchema('overdue_amount', 'Overdue amount if any'),
                     new EnumSchema('account_status', 'Account status', ['Active', 'Closed', 'WrittenOff', 'Settled', 'SUBSubstandard', 'Defaulted', 'SuitFiled', 'Foreclosed']),
                     new StringSchema('payment_history_24_months', 'Payment history for last 24 months', nullable: true),
-                    new StringSchema('total_dpd', 'Total days past due', nullable: true),
                     new StringSchema('term_months', 'Loan term in months', nullable: true),
                     new StringSchema('rate_of_interest', 'Interest rate', nullable: true),
                 ],

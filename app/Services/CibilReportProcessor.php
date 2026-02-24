@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\AccountStatus;
 use App\Enums\AccountType;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use ValueError;
 
 class CibilReportProcessor
 {
@@ -17,8 +19,6 @@ class CibilReportProcessor
         if (! $cibilData) {
             return [];
         }
-
-        // dd($cibilData);
 
         try {
             $accounts = $this->categorizeAccounts($cibilData['accounts_list']['items'] ?? $cibilData['accounts_list'] ?? []);
@@ -50,20 +50,33 @@ class CibilReportProcessor
         $negativeAccounts = [];
 
         // Enhanced deduplication logic to handle OCR errors and similar accounts
-        $uniqueAccounts = $this->deduplicateAccounts($allAccounts);
+        // $uniqueAccounts = $this->deduplicateAccounts($allAccounts);
 
         foreach ($allAccounts as $account) {
             $currentBalance = $this->parseAmount($account['current_balance'] ?? '0');
-            $accountStatus = $account['account_status'] ?? '';
+            $accountStatusStr = $account['account_status'] ?? 'Active';
 
-            if (in_array($accountStatus, ['WrittenOff', 'Settled', 'SUBSubstandard', 'Defaulted', 'SuitFiled', 'Foreclosed'])) {
-                $negativeAccounts[] = $account;
-            }
+            // Process payment history for this account
+            $account = $this->processPaymentHistory($account);
 
-            if ($currentBalance > 0) {
-                $activeAccounts[] = $account;
-            } else {
-                $closedAccounts[] = $account;
+            // Normalize account status using enum
+            try {
+                $accountStatus = AccountStatus::fromCibilString($accountStatusStr);
+
+                if ($accountStatus->isNegative()) {
+                    $negativeAccounts[] = $account;
+                } elseif ($currentBalance > 0) {
+                    $activeAccounts[] = $account;
+                } else {
+                    $closedAccounts[] = $account;
+                }
+            } catch (ValueError $e) {
+                // If status parsing fails, categorize by balance
+                if ($currentBalance > 0) {
+                    $activeAccounts[] = $account;
+                } else {
+                    $closedAccounts[] = $account;
+                }
             }
         }
 
@@ -74,187 +87,185 @@ class CibilReportProcessor
         ];
     }
 
-    private function deduplicateAccounts(array $allAccounts): array
-    {
-        $uniqueAccounts = [];
-        $duplicatesFound = 0;
+    // private function deduplicateAccounts(array $allAccounts): array
+    // {
+    //     $uniqueAccounts = [];
+    //     $duplicatesFound = 0;
 
-        foreach ($allAccounts as $account) {
-            $isDuplicate = false;
-            $accountKey = null;
+    //     foreach ($allAccounts as $account) {
+    //         $isDuplicate = false;
+    //         $accountKey = null;
 
-            // Check against existing accounts for duplicates
-            foreach ($uniqueAccounts as $key => $existingAccount) {
-                if ($this->areAccountsDuplicate($account, $existingAccount)) {
-                    $isDuplicate = true;
-                    $accountKey = $key;
-                    break;
-                }
-            }
+    //         // Check against existing accounts for duplicates
+    //         foreach ($uniqueAccounts as $key => $existingAccount) {
+    //             if ($this->areAccountsDuplicate($account, $existingAccount)) {
+    //                 $isDuplicate = true;
+    //                 $accountKey = $key;
+    //                 break;
+    //             }
+    //         }
 
-            if ($isDuplicate) {
-                $duplicatesFound++;
-                // Keep the account with more complete information
-                if ($this->isMoreCompleteAccount($account, $uniqueAccounts[$accountKey])) {
-                    Log::debug('Replacing duplicate account with more complete version', [
-                        'account_number' => $account['account_number'] ?? 'N/A',
-                        'lender' => $account['lender_name'] ?? 'N/A',
-                    ]);
-                    $uniqueAccounts[$accountKey] = $account;
-                }
-            } else {
-                // Add new unique account
-                $uniqueAccounts[] = $account;
-            }
-        }
+    //         if ($isDuplicate) {
+    //             $duplicatesFound++;
+    //             // Keep the account with more complete information
+    //             if ($this->isMoreCompleteAccount($account, $uniqueAccounts[$accountKey])) {
+    //                 Log::debug('Replacing duplicate account with more complete version', [
+    //                     'account_number' => $account['account_number'] ?? 'N/A',
+    //                     'lender' => $account['lender_name'] ?? 'N/A',
+    //                 ]);
+    //                 $uniqueAccounts[$accountKey] = $account;
+    //             }
+    //         } else {
+    //             // Add new unique account
+    //             $uniqueAccounts[] = $account;
+    //         }
+    //     }
 
-        if ($duplicatesFound > 0) {
-            Log::info('Deduplication completed', [
-                'total_accounts' => count($allAccounts),
-                'duplicates_found' => $duplicatesFound,
-                'unique_accounts' => count($uniqueAccounts),
-            ]);
-        }
+    //     if ($duplicatesFound > 0) {
+    //         Log::info('Deduplication completed', [
+    //             'total_accounts' => count($allAccounts),
+    //             'duplicates_found' => $duplicatesFound,
+    //             'unique_accounts' => count($uniqueAccounts),
+    //         ]);
+    //     }
 
-        return array_values($uniqueAccounts);
-    }
+    //     return array_values($uniqueAccounts);
+    // }
 
-    private function areAccountsDuplicate(array $account1, array $account2): bool
-    {
-        // Normalize and compare account numbers first (most reliable identifier)
-        $accountNum1 = $this->normalizeAccountNumber($account1['account_number'] ?? '');
-        $accountNum2 = $this->normalizeAccountNumber($account2['account_number'] ?? '');
+    // private function areAccountsDuplicate(array $account1, array $account2): bool
+    // {
+    //     // Normalize and compare account numbers first (most reliable identifier)
+    //     $accountNum1 = $this->normalizeAccountNumber($account1['account_number'] ?? '');
+    //     $accountNum2 = $this->normalizeAccountNumber($account2['account_number'] ?? '');
 
-        // Exact account number match is always a duplicate
-        if (! empty($accountNum1) && $accountNum1 === $accountNum2) {
-            return true;
-        }
+    //     // Exact account number match is always a duplicate
+    //     if (! empty($accountNum1) && $accountNum1 === $accountNum2) {
+    //         return true;
+    //     }
 
-        // Check if accounts are duplicates based on multiple criteria
-        $lenderMatch = $this->areLenderNamesSimilar(
-            $account1['lender_name'] ?? '',
-            $account2['lender_name'] ?? ''
-        );
-        $typeMatch = $this->normalizeAccountType($account1['account_type'] ?? '') ===
-                     $this->normalizeAccountType($account2['account_type'] ?? '');
-        $sanctionMatch = $this->parseAmount($account1['sanction_amount'] ?? '0') ===
-                        $this->parseAmount($account2['sanction_amount'] ?? '0');
-        $dateMatch = $this->areDatesClose($account1['open_date'] ?? '', $account2['open_date'] ?? '');
+    //     // Check if accounts are duplicates based on multiple criteria
+    //     $lenderMatch = $this->areLenderNamesSimilar(
+    //         $account1['lender_name'] ?? '',
+    //         $account2['lender_name'] ?? ''
+    //     );
+    //     $typeMatch = $this->normalizeAccountType($account1['account_type'] ?? '') ===
+    //                  $this->normalizeAccountType($account2['account_type'] ?? '');
+    //     $sanctionMatch = $this->parseAmount($account1['sanction_amount'] ?? '0') ===
+    //                     $this->parseAmount($account2['sanction_amount'] ?? '0');
+    //     $dateMatch = $this->areDatesClose($account1['open_date'] ?? '', $account2['open_date'] ?? '');
 
-        // If core details match, check if account numbers are similar (OCR errors)
-        if ($lenderMatch && $typeMatch && $sanctionMatch && $dateMatch) {
-            // Similar account numbers (allowing for OCR errors)
-            if ($this->areAccountNumbersSimilar($accountNum1, $accountNum2)) {
-                return true;
-            }
-        }
+    //     // If core details match, check if account numbers are similar (OCR errors)
+    //     if ($lenderMatch && $typeMatch && $sanctionMatch && $dateMatch) {
+    //         // Similar account numbers (allowing for OCR errors)
+    //         if ($this->areAccountNumbersSimilar($accountNum1, $accountNum2)) {
+    //             return true;
+    //         }
+    //     }
 
-        return false;
-    }
+    //     return false;
+    // }
 
-    private function normalizeAccountNumber(string $accountNumber): string
-    {
-        return preg_replace('/[^a-zA-Z0-9]/', '', strtoupper($accountNumber));
-    }
+    // private function normalizeAccountNumber(string $accountNumber): string
+    // {
+    //     return preg_replace('/[^a-zA-Z0-9]/', '', strtoupper($accountNumber));
+    // }
 
-    private function areLenderNamesSimilar(string $lender1, string $lender2): bool
-    {
-        // Normalize: uppercase, remove common suffixes, trim
-        $normalize = function (string $name): string {
-            $name = Str::upper(trim($name));
-            // Remove common suffixes
-            $suffixes = ['LTD', 'LIMITED', 'PVT', 'PRIVATE', 'BANK', 'FINANCE', 'FINANCIAL', 'SERVICES', 'CO', 'COMPANY'];
-            foreach ($suffixes as $suffix) {
-                $name = preg_replace('/\b' . $suffix . '\b\.?/', '', $name);
-            }
-            // Remove extra spaces and punctuation
-            $name = preg_replace('/[^A-Z0-9]/', '', $name);
+    // private function areLenderNamesSimilar(string $lender1, string $lender2): bool
+    // {
+    //     // Normalize: uppercase, remove common suffixes, trim
+    //     $normalize = function (string $name): string {
+    //         $name = Str::upper(trim($name));
+    //         // Remove common suffixes
+    //         $suffixes = ['LTD', 'LIMITED', 'PVT', 'PRIVATE', 'BANK', 'FINANCE', 'FINANCIAL', 'SERVICES', 'CO', 'COMPANY'];
+    //         foreach ($suffixes as $suffix) {
+    //             $name = preg_replace('/\b' . $suffix . '\b\.?/', '', $name);
+    //         }
+    //         // Remove extra spaces and punctuation
+    //         $name = preg_replace('/[^A-Z0-9]/', '', $name);
 
-            return $name;
-        };
+    //         return $name;
+    //     };
 
-        $normalized1 = $normalize($lender1);
-        $normalized2 = $normalize($lender2);
+    //     $normalized1 = $normalize($lender1);
+    //     $normalized2 = $normalize($lender2);
 
-        // Exact match after normalization
-        if ($normalized1 === $normalized2) {
-            return true;
-        }
+    //     // Exact match after normalization
+    //     if ($normalized1 === $normalized2) {
+    //         return true;
+    //     }
 
-        // One contains the other (e.g., "HDFC" matches "HDFCBANK")
-        if (! empty($normalized1) && ! empty($normalized2)) {
-            if (str_contains($normalized1, $normalized2) || str_contains($normalized2, $normalized1)) {
-                return true;
-            }
-        }
+    //     // One contains the other (e.g., "HDFC" matches "HDFCBANK")
+    //     if (! empty($normalized1) && ! empty($normalized2)) {
+    //         if (str_contains($normalized1, $normalized2) || str_contains($normalized2, $normalized1)) {
+    //             return true;
+    //         }
+    //     }
 
-        return false;
-    }
+    //     return false;
+    // }
 
-    private function normalizeAccountType(string $type): string
-    {
-        return Str::upper(preg_replace('/[^a-zA-Z]/', '', $type));
-    }
+    // private function normalizeAccountType(string $type): string
+    // {
+    //     return Str::upper(preg_replace('/[^a-zA-Z]/', '', $type));
+    // }
 
-    private function areDatesClose(string $date1, string $date2): bool
-    {
-        if (empty($date1) && empty($date2)) {
-            return true;
-        }
-        if (empty($date1) || empty($date2)) {
-            return false;
-        }
+    // private function areDatesClose(string $date1, string $date2): bool
+    // {
+    //     if (empty($date1) && empty($date2)) {
+    //         return true;
+    //     }
+    //     if (empty($date1) || empty($date2)) {
+    //         return false;
+    //     }
 
-        $timestamp1 = strtotime($date1);
-        $timestamp2 = strtotime($date2);
+    //     $timestamp1 = strtotime($date1);
+    //     $timestamp2 = strtotime($date2);
 
-        if ($timestamp1 === false || $timestamp2 === false) {
-            return $date1 === $date2;
-        }
+    //     if ($timestamp1 === false || $timestamp2 === false) {
+    //         return $date1 === $date2;
+    //     }
 
-        return abs($timestamp1 - $timestamp2) < 86400; // Within 1 day
-    }
+    //     return abs($timestamp1 - $timestamp2) < 86400; // Within 1 day
+    // }
 
-    private function areAccountNumbersSimilar(string $num1, string $num2): bool
-    {
-        // If lengths are very different, not similar
-        if (abs(strlen($num1) - strlen($num2)) > 2) {
-            return false;
-        }
+    // private function areAccountNumbersSimilar(string $num1, string $num2): bool
+    // {
+    //     // If lengths are very different, not similar
+    //     if (abs(strlen($num1) - strlen($num2)) > 2) {
+    //         return false;
+    //     }
 
-        // Calculate similarity - allow for 1-2 character differences
-        $distance = levenshtein($num1, $num2);
-        $maxLength = max(strlen($num1), strlen($num2));
+    //     // Calculate similarity - allow for 1-2 character differences
+    //     $distance = levenshtein($num1, $num2);
+    //     $maxLength = max(strlen($num1), strlen($num2));
 
-        // Allow up to 20% difference or max 3 characters for OCR errors
-        $allowedDistance = min(3, ceil($maxLength * 0.2));
+    //     // Allow up to 20% difference or max 3 characters for OCR errors
+    //     $allowedDistance = min(3, ceil($maxLength * 0.2));
 
-        return $distance <= $allowedDistance;
-    }
+    //     return $distance <= $allowedDistance;
+    // }
 
-    private function isMoreCompleteAccount(array $newAccount, array $existingAccount): bool
-    {
-        // Count non-empty fields to determine which account has more complete information
-        $newAccountFields = 0;
-        $existingAccountFields = 0;
+    // private function isMoreCompleteAccount(array $newAccount, array $existingAccount): bool
+    // {
+    //     // Count non-empty fields to determine which account has more complete information
+    //     $newAccountFields = 0;
+    //     $existingAccountFields = 0;
 
-        $fieldsToCheck = [
-            'open_date', 'close_date', 'last_pay_date', 'sanction_amount',
-            'emi', 'current_balance', 'overdue_amount', 'account_status',
-            'payment_history_24_months', 'total_dpd', 'term_months', 'rate_of_interest',
-        ];
+    //     $fieldsToCheck = [
+    //         'open_date', 'close_date', 'last_pay_date', 'sanction_amount', 'emi', 'current_balance', 'overdue_amount', 'account_status', 'term_months', 'rate_of_interest',
+    //     ];
 
-        foreach ($fieldsToCheck as $field) {
-            if (! empty($newAccount[$field] ?? null) && $newAccount[$field] !== '0' && $newAccount[$field] !== 'null') {
-                $newAccountFields++;
-            }
-            if (! empty($existingAccount[$field] ?? null) && $existingAccount[$field] !== '0' && $existingAccount[$field] !== 'null') {
-                $existingAccountFields++;
-            }
-        }
+    //     foreach ($fieldsToCheck as $field) {
+    //         if (! empty($newAccount[$field] ?? null) && $newAccount[$field] !== '0' && $newAccount[$field] !== 'null') {
+    //             $newAccountFields++;
+    //         }
+    //         if (! empty($existingAccount[$field] ?? null) && $existingAccount[$field] !== '0' && $existingAccount[$field] !== 'null') {
+    //             $existingAccountFields++;
+    //         }
+    //     }
 
-        return $newAccountFields > $existingAccountFields;
-    }
+    //     return $newAccountFields > $existingAccountFields;
+    // }
 
     private function generateReportSummary(array $accounts): array
     {
@@ -275,7 +286,6 @@ class CibilReportProcessor
         foreach ($activeAccounts as $account) {
             $outstanding = $this->parseAmount($account['current_balance'] ?? '0');
             $accountType = AccountType::classifyAccount($account);
-            $paymentHistory = strtoupper($account['payment_history_24_months'] ?? '');
 
             // Categorize by loan type using actual AccountType enum values
             switch ($accountType) {
@@ -316,10 +326,19 @@ class CibilReportProcessor
                     break;
             }
 
-            // Check for negative status
-            if (strpos($paymentHistory, 'SUIT') !== false ||
-                strpos($paymentHistory, 'SETT') !== false ||
-                strpos($paymentHistory, 'WO') !== false) {
+            // Check for negative status in payment history
+            $hasNegativeStatus = false;
+            if (isset($account['payment_history']) && is_array($account['payment_history'])) {
+                foreach ($account['payment_history'] as $payment) {
+                    $dpd = strtoupper($payment['dpd'] ?? '');
+                    if (str_contains($dpd, 'SUIT') || str_contains($dpd, 'SETT') || str_contains($dpd, 'WO')) {
+                        $hasNegativeStatus = true;
+                        break;
+                    }
+                }
+            }
+
+            if ($hasNegativeStatus) {
                 $totals['wo_sett_suit_count']++;
                 $totals['wo_sett_suit_amount'] += $outstanding;
             }
@@ -351,13 +370,13 @@ class CibilReportProcessor
         // Calculate DPD from payment history
         $totalDpd = 0;
         foreach ($activeAccounts as $account) {
-            $paymentHistory = $account['payment_history_24_months'] ?? '';
-            $dpdMatches = [];
-            preg_match_all('/\d+/', $paymentHistory, $dpdMatches);
-            $dpdValues = array_slice($dpdMatches[0] ?? [], 0, 12);
-            foreach ($dpdValues as $dpd) {
-                if ((int) $dpd > 0) {
-                    $totalDpd += (int) $dpd;
+            // Handle new array format: payment_history: [{month, dpd}]
+            if (isset($account['payment_history']) && is_array($account['payment_history'])) {
+                // Get last 12 months (most recent)
+                $recentPayments = array_slice($account['payment_history'], -12);
+                foreach ($recentPayments as $payment) {
+                    $dpd = $payment['dpd'] ?? '0';
+                    $totalDpd += $this->parseDpdValue($dpd);
                 }
             }
         }
@@ -382,7 +401,7 @@ class CibilReportProcessor
 
             if ($overdueAmount > 1) {
                 $actionSteps[] = [
-                    'bank_name' => $account['bank_name'] ?? 'N/A',
+                    'lender_name' => $account['lender_name'] ?? 'N/A',
                     'account_number' => $account['account_number'] ?? 'N/A',
                     'account_type' => $account['account_type'] ?? 'N/A',
                     'overdue_amount' => number_format($overdueAmount, 0),
@@ -498,5 +517,119 @@ class CibilReportProcessor
         $cleanAmount = preg_replace('/[^\d.-]/', '', $amountStr);
 
         return (float) $cleanAmount;
+    }
+
+    private function parseDpdValue(string $dpd): int
+    {
+        $normalized = strtoupper(trim($dpd));
+
+        // Handle standard codes
+        return match ($normalized) {
+            'STD', '000', 'XXX' => 0,
+            'DBT', 'SMA', 'LSS', 'SUB' => 0, // Special codes treated as 0 for calculation
+            default => (int) preg_replace('/[^\d]/', '', $dpd), // Extract numeric value
+        };
+    }
+
+    /**
+     * Process payment history for an account
+     * Adds badge colors, counts, and time-based DPD analysis
+     */
+    private function processPaymentHistory(array $account): array
+    {
+        if (empty($account['payment_history']) || ! is_array($account['payment_history'])) {
+            // Add default empty stats
+            $account['payment_stats'] = [
+                'std_count' => 0,
+                'dpd_count' => 0,
+                'total_payments' => 0,
+                'dpd_last_6_months' => 0,
+                'dpd_last_12_months' => 0,
+                'dpd_last_24_months' => 0,
+                'has_recent_dpd' => false,
+            ];
+
+            return $account;
+        }
+
+        $paymentHistory = $account['payment_history'];
+        $totalPayments = count($paymentHistory);
+        $stdCount = 0;
+        $dpdCount = 0;
+        $dpd6Months = 0;
+        $dpd12Months = 0;
+        $dpd24Months = 0;
+
+        // Process each payment and add badge color
+        foreach ($paymentHistory as $index => &$payment) {
+            $dpdValue = strtoupper(trim($payment['dpd'] ?? 'STD'));
+
+            // Assign badge color based on DPD status
+            $payment['badge_color'] = $this->getDpdBadgeColor($dpdValue);
+            $payment['is_standard'] = $this->isStandardPayment($dpdValue);
+
+            // Count standard vs non-standard
+            if ($payment['is_standard']) {
+                $stdCount++;
+            } else {
+                $dpdCount++;
+
+                // Count DPD by time period (assuming most recent payments are first)
+                if ($index < 6) {
+                    $dpd6Months++;
+                }
+                if ($index < 12) {
+                    $dpd12Months++;
+                }
+                if ($index < 24) {
+                    $dpd24Months++;
+                }
+            }
+        }
+        unset($payment); // Break reference
+
+        // Update the account with processed payment history
+        $account['payment_history'] = $paymentHistory;
+
+        // Add payment statistics
+        $account['payment_stats'] = [
+            'std_count' => $stdCount,
+            'dpd_count' => $dpdCount,
+            'total_payments' => $totalPayments,
+            'dpd_last_6_months' => $dpd6Months,
+            'dpd_last_12_months' => $dpd12Months,
+            'dpd_last_24_months' => $dpd24Months,
+            'has_recent_dpd' => $dpd6Months > 0,
+        ];
+
+        return $account;
+    }
+
+    /**
+     * Get badge color for DPD status
+     */
+    private function getDpdBadgeColor(string $dpdValue): string
+    {
+        $normalized = strtoupper(trim($dpdValue));
+
+        return match (true) {
+            $this->isStandardPayment($dpdValue) => 'success',
+            in_array($normalized, ['DBT', 'SMA', 'LSS', 'SUB']) => 'warning',
+            in_array($normalized, ['LOSS', 'NPA', 'WO', 'SETT', 'SUIT']) => 'danger',
+            str_starts_with($normalized, '0') && $this->parseDpdValue($dpdValue) > 0 => 'warning',
+            $this->parseDpdValue($dpdValue) >= 90 => 'danger',
+            $this->parseDpdValue($dpdValue) > 0 => 'warning',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Check if a payment is considered standard (no DPD)
+     */
+    private function isStandardPayment(string $dpdValue): bool
+    {
+        $normalized = strtoupper(trim($dpdValue));
+
+        return in_array($normalized, ['STD', '000', 'XXX', 0, '0']);
     }
 }

@@ -49,7 +49,7 @@ class ReportCustomer extends Page
             'record' => $this->record,
             'processedData' => $this->getProcessedData(),
         ])
-            ->setPaper('a4', 'portrait');
+            ->setPaper('a4', 'landscape');
 
         return response()->streamDownload(
             fn () => print ($pdf->stream()),

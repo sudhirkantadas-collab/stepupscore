@@ -1,20 +1,6 @@
 @php
     $data = $record->cibil_parse_data;
 
-    // Parse pipe-separated payment history
-    $parsePaymentHistory = function($historyStr) {
-        if (!$historyStr) return [];
-        $items = explode('|', $historyStr);
-        $result = [];
-        foreach ($items as $item) {
-            $parts = explode(':', trim($item));
-            if (count($parts) === 2) {
-                $result[] = ['month_year' => $parts[0], 'status' => strtoupper($parts[1])];
-            }
-        }
-        return $result;
-    };
-
     // Calculate score grade and color
     $score = $data['cibil_score'] ?? 0;
     $scoreGrade = $score >= 750 ? 'Excellent' : ($score >= 700 ? 'Good' : ($score >= 650 ? 'Fair' : 'Poor'));
@@ -359,11 +345,6 @@
                 </thead>
                 <tbody>
                     @foreach($processedData['active_accounts_list'] as $account)
-                        @php
-                            $paymentHistory = $parsePaymentHistory($account['payment_history_24_months'] ?? '');
-                            $dpdCount = collect($paymentHistory)->where('status', '!=', 'STD')->count();
-                            $stdCount = collect($paymentHistory)->where('status', 'STD')->count();
-                        @endphp
                     <tr>
                         <td>{{ $account['lender_name'] ?? 'N/A' }}<br><small>{{ $account['account_number'] ?? 'N/A' }}</small></td>
                         <td>{{ $account['account_type'] ?? 'N/A' }}</td>
@@ -378,12 +359,15 @@
                         <td class="{{ ($account['overdue_amount'] ?? 0) > 0 ? 'overdue' : 'clean' }}">{{ $rupeeSymbol }} {{ $account['overdue_amount'] ?? '0' }}</td>
                         <td>{{ $account['term_months'] ?? 'N/A' }}</td>
                         <td style="font-size: 9px;">
-                            @if(!empty($paymentHistory))
-                                Standard: {{ $stdCount }}<br>
-                                DPD: {{ $dpdCount }}<br>
-                                <small>{{ Str::limit($account['payment_history_24_months'], 30) }}</small>
+                            @if(!empty($account['payment_history']))
+                                STD: {{ $account['payment_stats']['std_count'] ?? 0 }}<br>
+                                DPD: {{ $account['payment_stats']['dpd_count'] ?? 0 }}<br>
+                                @if(($account['payment_stats']['has_recent_dpd'] ?? false))
+                                <strong class="overdue">6M: {{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}</strong><br>
+                                @endif
+                                Total: {{ $account['payment_stats']['total_payments'] ?? 0 }}
                             @else
-                                No Payment History Available
+                                No Payment History
                             @endif
                         </td>
                     </tr>
@@ -396,7 +380,7 @@
         <!-- Closed Accounts Section -->
         @if(isset($processedData['closed_accounts_list']) && is_array($processedData['closed_accounts_list']) && count($processedData['closed_accounts_list']) > 0)
         <div class="section">
-            <div class="section-title">CLOSED ACCOUNTS (Top 3)</div>
+            <div class="section-title">CLOSED ACCOUNTS (Top {{ count($processedData['closed_accounts_list']) }})</div>
             <table>
                 <thead>
                     <tr>
@@ -422,9 +406,9 @@
                         <td>{{ $account['loan_acc_open_date'] ?? 'N/A' }}</td>
                         <td>{{ $account['loan_closed_date'] ?? 'N/A' }}</td>
                         <td>{{ $rupeeSymbol }} {{ $account['sanction_amount'] ?? '0' }}</td>
-                        <td>{{ $account['dpd_last_6_months'] ?? 'N/A' }}</td>
-                        <td>{{ $account['dpd_last_12_months'] ?? 'N/A' }}</td>
-                        <td>{{ $account['dpd_last_24_months'] ?? 'N/A' }}</td>
+                        <td>{{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}</td>
+                        <td>{{ $account['payment_stats']['dpd_last_12_months'] ?? 0 }}</td>
+                        <td>{{ $account['payment_stats']['dpd_last_24_months'] ?? 0 }}</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -480,7 +464,6 @@
                         <th>Sanction Amount</th>
                         <th>EMI</th>
                         <th>Overdue</th>
-                        <th>Action Required</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -492,15 +475,6 @@
                         <td>{{ $rupeeSymbol }} {{ $account['sanction_amount'] ?? '0' }}</td>
                         <td>{{ $rupeeSymbol }} {{ $account['emi'] ?? '0' }}</td>
                         <td class="{{ $account['overdue_amount'] != '0' ? 'overdue' : 'clean' }}">{{ $rupeeSymbol }} {{ $account['overdue_amount'] ?? '0' }}</td>
-                        <td>
-                            @if(isset($account['action_items']) && is_array($account['action_items']))
-                                @foreach($account['action_items'] as $action)
-                                    • {{ $action }}<br>
-                                @endforeach
-                            @else
-                                N/A
-                            @endif
-                        </td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -510,27 +484,26 @@
             <div style="margin-top: 20px; padding: 15px; border: 1px solid #333; background: #f9fafb;">
                 <h4 style="margin-bottom: 10px; text-decoration: underline;">ACTION TO BE TAKEN</h4>
 
-                <div style="margin-bottom: 15px;">
-                    <strong>Payment Instructions:</strong><br>
-                    • Contact Branch and repay total overdue including Amount due for the current month.<br>
-                    • Example: Overdue till March {{ $rupeeSymbol }} 25,000 and April EMI is {{ $rupeeSymbol }} 5,000. Then {{ $rupeeSymbol }} 30,000 to be paid in APRIL MONTH.
-                </div>
+                <ul style="margin-left: 20px; line-height: 1.6;">
+                    <li>To Contact Branch and repay total overdue including Accrued Interest thereon till date.</li>
+                    <li style="margin-left: 20px;"><em>Example -</em> Overdue as per CIBIL {{ $rupeeSymbol }} 25,000 and Accrued Interest is {{ $rupeeSymbol }} 5,000. Then {{ $rupeeSymbol }} 30,000 to be paid as TOTAL Closure balance.</li>
+                    <li>TOTAL Dues paid will be updated possibly in the next 15 days.</li>
+                    <li>In some cases there may be delay in reporting beyond the days mentioned above. In that case a dispute regarding the same to be issued in CIBIL portal (*****link)</li>
+                    <li>On payment and subsequent reporting in CIBIL the Overdue amount will show as 0 and written Off/Settled will get removed from CREDIT FACILITY STATUS.</li>
+                    <li style="margin-top: 10px;"><strong>To Know the repayment amount and mode of payment</strong>
+                        <ul style="list-style-type: none; margin-left: 20px; margin-top: 5px;">
+                            <li>Level 1 – Contact Branch</li>
+                            <li>Level 2 – Contact Regional/Zonal Office/Recovery Department</li>
+                            <li>Level 3 – Contact Toll Free Number and Mail ID -</li>
+                            <li>Level 4 – Contact Nodal Office number and Mail ID -</li>
+                        </ul>
+                    </li>
+                    <li style="font-style: italic;">How to raise a dispute in CIBIL after repayment after 15 days of the month.*****link</li>
+                    <li style="font-style: italic;">In case dispute is rejected then mail to nodal officer mentioning dispute ID of CIBIL and details of repayment with updated CIBIL report.</li>
+                </ul>
 
-                <div style="margin-bottom: 15px;">
-                    <strong>CIBIL Reporting Timeline:</strong><br>
-                    • Dues paid on or before 15th: Will be updated possibly in the next 7-10 days of the same month.<br>
-                    • Dues paid on or before 30th/31st: Will be updated possibly in the next 7-10 days of the next month.<br>
-                    • Post Payment: On payment and subsequent reporting in CIBIL the Overdue amount will show as 0.
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <strong>Contact Hierarchy for Repayment Information:</strong><br>
-                    Level 1: Contact Branch | Level 2: Contact Regional/Zonal Office/Recovery Department<br>
-                    Level 3: Contact Toll Free Number and Mail ID | Level 4: Contact Nodal Office number and Mail ID
-                </div>
-
-                <div style="color: #dc2626; font-weight: bold;">
-                    <strong>Important Note:</strong> DPD (Late payment) if reported correctly in CIBIL cannot be disputed/rectified.
+                <div style="color: #dc2626; font-weight: bold; margin-top: 15px;">
+                    <strong>NB—DPD (Late payment) if reported correctly in CIBIL cannot be disputed/rectified</strong>
                 </div>
             </div>
         </div>

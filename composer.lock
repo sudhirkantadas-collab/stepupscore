@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "686753ba6f5364cdf244e0688f1c19db",
+    "content-hash": "93a6173874c08c1f17d1728abe86850b",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -2578,16 +2578,16 @@
         },
         {
             "name": "laravel/ai",
-            "version": "v0.1.5",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/ai.git",
-                "reference": "da44d1ada5f6b7a6ba20c66d0eaf9fc3f47acee1"
+                "reference": "7487f1208ba95a7d32e1609abb1b7f7a801a74fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/ai/zipball/da44d1ada5f6b7a6ba20c66d0eaf9fc3f47acee1",
-                "reference": "da44d1ada5f6b7a6ba20c66d0eaf9fc3f47acee1",
+                "url": "https://api.github.com/repos/laravel/ai/zipball/7487f1208ba95a7d32e1609abb1b7f7a801a74fe",
+                "reference": "7487f1208ba95a7d32e1609abb1b7f7a801a74fe",
                 "shasum": ""
             },
             "require": {
@@ -2640,7 +2640,7 @@
                 "issues": "https://github.com/laravel/ai/issues",
                 "source": "https://github.com/laravel/ai"
             },
-            "time": "2026-02-12T19:31:10+00:00"
+            "time": "2026-02-19T14:27:55+00:00"
         },
         {
             "name": "laravel/framework",

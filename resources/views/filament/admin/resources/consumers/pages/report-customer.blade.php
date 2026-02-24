@@ -2,20 +2,6 @@
     @php
         $data = $record->cibil_parse_data;
 
-        // Parse pipe-separated payment history
-        $parsePaymentHistory = function($historyStr) {
-            if (!$historyStr) return [];
-            $items = explode('|', $historyStr);
-            $result = [];
-            foreach ($items as $item) {
-                $parts = explode(':', trim($item));
-                if (count($parts) === 2) {
-                    $result[] = ['month_year' => $parts[0], 'status' => strtoupper($parts[1])];
-                }
-            }
-            return $result;
-        };
-
         // Calculate score grade and color
         $score = $data['cibil_score'] ?? 0;
 
@@ -303,9 +289,7 @@
                 <tbody class="bg-white">
                     @foreach($processedData['active_accounts_list'] as $index => $account)
                         @php
-                            $paymentHistory = $parsePaymentHistory($account['payment_history_24_months'] ?? '');
-                            $hasPaymentHistory = !empty($paymentHistory);
-                            // Alternate row colors for different accounts
+                            $hasPaymentHistory = !empty($account['payment_history']);
                             $isEven = $index % 2 == 0;
                             $mainRowBg = $isEven ? 'bg-white' : 'bg-blue-25';
                             $paymentRowBg = $isEven ? 'bg-gray-50' : 'bg-blue-50';
@@ -377,34 +361,26 @@
                                                 Payment History
                                             </div>
                                             <div class="flex gap-3 text-xs ml-4">
-                                                @php
-                                                    $dpdCount = collect($paymentHistory)->where('status', '!=', 'STD')->count();
-                                                    $stdCount = collect($paymentHistory)->where('status', 'STD')->count();
-                                                @endphp
                                                 <x-filament::badge color="success" size="xs" class="px-4">
-                                                    Standard: {{ $stdCount }}
+                                                    Standard: {{ $account['payment_stats']['std_count'] ?? 0 }}
                                                 </x-filament::badge>
                                                 <x-filament::badge color="warning" size="xs" class="px-4">
-                                                    DPD: {{ $dpdCount }}
+                                                    DPD: {{ $account['payment_stats']['dpd_count'] ?? 0 }}
                                                 </x-filament::badge>
+                                                @if(($account['payment_stats']['has_recent_dpd'] ?? false))
+                                                <x-filament::badge color="danger" size="xs" class="px-4">
+                                                    Recent (6M): {{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}
+                                                </x-filament::badge>
+                                                @endif
                                             </div>
                                         </div>
 
                                         <div class="grid grid-cols-12 gap-2 lg:gap-3">
-                                            @foreach($paymentHistory as $payment)
+                                            @foreach($account['payment_history'] as $payment)
                                                 <div class="text-center">
-                                                    <div class="text-xs text-gray-500 mb-1 font-medium">{{ $payment['month_year'] }}</div>
-                                                    @php
-                                                        $status = strtolower($payment['status']);
-                                                        $badgeColor = match($status) {
-                                                            'std' => 'success',
-                                                            'sub', 'dbt', 'dpd' => 'warning',
-                                                            'loss', 'npa' => 'danger',
-                                                            default => 'gray'
-                                                        };
-                                                    @endphp
-                                                    <x-filament::badge :color="$badgeColor" size="xs" class="px-4">
-                                                        {{ $payment['status'] }}
+                                                    <div class="text-xs text-gray-500 mb-1 font-medium">{{ $payment['month'] }}</div>
+                                                    <x-filament::badge :color="$payment['badge_color'] ?? 'gray'" size="xs" class="px-4">
+                                                        {{ $payment['dpd'] }}
                                                     </x-filament::badge>
                                                 </div>
                                             @endforeach
@@ -435,7 +411,8 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>        <!-- Payment Legend -->
+        </div>
+        <!-- Payment Legend -->
         <div class="mt-6 p-4 bg-gray-50 rounded-lg">
             <h4 class="text-sm font-semibold text-gray-700 mb-3">Payment Status Legend</h4>
             <div class="flex flex-wrap gap-6 text-xs">
@@ -498,21 +475,18 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ $account['loan_closed_date'] ?? 'N/A' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-success-600">₹ {{ $account['sanction_amount'] ?? 0 }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @php $dpd6 = $account['dpd_last_6_months'] ?? '0'; @endphp
-                            <x-filament::badge :color="$dpd6 == '0' ? 'success' : 'danger'">
-                                {{ $dpd6 }}
+                            <x-filament::badge :color="($account['payment_stats']['dpd_last_6_months'] ?? 0) == 0 ? 'success' : 'danger'">
+                                {{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}
                             </x-filament::badge>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @php $dpd12 = $account['dpd_last_12_months'] ?? '0'; @endphp
-                            <x-filament::badge :color="$dpd12 == '0' ? 'success' : 'danger'">
-                                {{ $dpd12 }}
+                            <x-filament::badge :color="($account['payment_stats']['dpd_last_12_months'] ?? 0) == 0 ? 'success' : 'danger'">
+                                {{ $account['payment_stats']['dpd_last_12_months'] ?? 0 }}
                             </x-filament::badge>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @php $dpd24 = $account['dpd_last_24_months'] ?? '0'; @endphp
-                            <x-filament::badge :color="$dpd24 == '0' ? 'success' : 'danger'">
-                                {{ $dpd24 }}
+                            <x-filament::badge :color="($account['payment_stats']['dpd_last_24_months'] ?? 0) == 0 ? 'success' : 'danger'">
+                                {{ $account['payment_stats']['dpd_last_24_months'] ?? 0 }}
                             </x-filament::badge>
                         </td>
                     </tr>
@@ -638,7 +612,6 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-danger-700 uppercase tracking-wider">Sanction Amount</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-danger-700 uppercase tracking-wider">EMI</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-danger-700 uppercase tracking-wider">Overdue</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-danger-700 uppercase tracking-wider">Action Required</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -654,17 +627,6 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">₹ {{ $account['sanction_amount'] ?? 0 }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">₹ {{ $account['emi'] ?? 0 }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">₹ {{ $account['overdue_amount'] ?? 0 }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-600">
-                            @if(isset($account['action_items']) && is_array($account['action_items']))
-                                <ul class="list-disc list-inside space-y-1">
-                                    @foreach($account['action_items'] as $action)
-                                        <li>{{ $action }}</li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                N/A
-                            @endif
-                        </td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -678,70 +640,31 @@
                 Action to be Taken
             </h4>
 
-            <div class="space-y-6">
-                <!-- Repayment Instructions -->
-                <div class="p-4 bg-blue-50 border-l-4 border-blue-400 rounded-lg">
-                    <h5 class="font-semibold text-blue-800 mb-3">Payment Instructions</h5>
-                    <ul class="list-disc list-inside space-y-2 text-sm text-blue-700">
-                        <li><strong>Contact Branch and repay total overdue including Amount due for the current month.</strong></li>
-                        <li class="ml-4 text-blue-600"><em>Example:</em> Overdue till March Rs. 25,000 and April EMI is Rs. 5,000. Then Rs. 30,000 to be paid in APRIL MONTH.</li>
-                    </ul>
-                </div>
-
-                <!-- Reporting Timeline -->
-                <div class="p-4 bg-green-50 border-l-4 border-green-400 rounded-lg">
-                    <h5 class="font-semibold text-green-800 mb-3">CIBIL Reporting Timeline</h5>
-                    <ul class="list-disc list-inside space-y-2 text-sm text-green-700">
-                        <li><strong>Dues paid on or before 15th:</strong> Will be updated possibly in the next 7-10 days of the same month.</li>
-                        <li><strong>Dues paid on or before 30th/31st:</strong> Will be updated possibly in the next 7-10 days of the next month.
-                            <span class="italic text-green-600">(i.e. due paid on 25 March will be updated in CIBIL report by 5 April - 10 April)</span></li>
-                        <li><strong>Delayed Reporting:</strong> In some cases there may be delay in reporting beyond the dates mentioned above. In that case a dispute regarding the same to be issued in CIBIL portal.</li>
-                        <li><strong>Post Payment:</strong> On payment and subsequent reporting in CIBIL the Overdue amount will show as 0.</li>
-                    </ul>
-                </div>
-
-                <!-- Contact Hierarchy -->
-                <div class="p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-lg">
-                    <h5 class="font-semibold text-yellow-800 mb-3">Contact Hierarchy for Repayment Information</h5>
-                    <div class="space-y-3 text-sm text-yellow-700">
-                        <div class="flex items-start">
-                            <x-filament::badge color="warning" size="xs" class="mr-2 mt-0.5 px-4">Level 1</x-filament::badge>
-                            <span><strong>Contact Branch</strong></span>
-                        </div>
-                        <div class="flex items-start">
-                            <x-filament::badge color="warning" size="xs" class="mr-2 mt-0.5 px-4">Level 2</x-filament::badge>
-                            <span><strong>Contact Regional/Zonal Office/Recovery Department</strong></span>
-                        </div>
-                        <div class="flex items-start">
-                            <x-filament::badge color="warning" size="xs" class="mr-2 mt-0.5 px-4">Level 3</x-filament::badge>
-                            <span><strong>Contact Toll Free Number and Mail ID</strong></span>
-                        </div>
-                        <div class="flex items-start">
-                            <x-filament::badge color="warning" size="xs" class="mr-2 mt-0.5 px-4">Level 4</x-filament::badge>
-                            <span><strong>Contact Nodal Office number and Mail ID</strong></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Dispute Process -->
-                <div class="p-4 bg-orange-50 border-l-4 border-orange-400 rounded-lg">
-                    <h5 class="font-semibold text-orange-800 mb-3">CIBIL Dispute Process</h5>
-                    <ul class="list-disc list-inside space-y-2 text-sm text-orange-700">
-                        <li><strong>When to Raise Dispute:</strong> How to raise a dispute in CIBIL after repayment after 7th OR 22nd of the month depending on repayment date.</li>
-                        <li><strong>If Dispute is Rejected:</strong> Mail to nodal officer mentioning dispute ID of CIBIL and details of repayment with updated CIBIL report.</li>
-                    </ul>
-                </div>
-
-                <!-- Important Notice -->
-                <div class="p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <div class="flex items-start space-x-3">
-                        <x-heroicon-o-exclamation-triangle class="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                            <h5 class="font-semibold text-red-800 mb-2">Important Note</h5>
-                            <p class="text-sm text-red-700">
-                                <strong>NB—DPD (Late payment) if reported correctly in CIBIL cannot be disputed/rectified.</strong>
-                            </p>
-                        </div>
+            <div class="p-4 bg-red-50 border-l-4 border-red-400 rounded-lg">
+                <ul class="list-disc list-inside space-y-2 text-sm text-red-800">
+                    <li><strong>To Contact Branch and repay total overdue including Accrued Interest thereon till date.</strong></li>
+                    <li class="ml-4 text-red-800"><em>Example -</em> Overdue as per CIBIL Rs. 25,000 and Accrued Interest is Rs. 5,000. Then Rs. 30,000 to be paid as TOTAL Closure balance.</li>
+                    <li>TOTAL Dues paid will be updated possibly in the next 15 days.</li>
+                    <li>In some cases there may be delay in reporting beyond the days mentioned above. In that case a dispute regarding the same to be issued in CIBIL portal (*****link)</li>
+                    <li>On payment and subsequent reporting in CIBIL the Overdue amount will show as 0 and written Off/Settled will get removed from CREDIT FACILITY STATUS.</li>
+                    <li class="mt-4"><strong>To Know the repayment amount and mode of payment</strong>
+                        <ul class="list-none ml-6 mt-2 space-y-1">
+                            <li>Level 1 - Contact Branch</li>
+                            <li>Level 2 - Contact Regional/Zonal Office/Recovery Department</li>
+                            <li>Level 3 - Contact Toll Free Number and Mail ID -</li>
+                            <li>Level 4 - Contact Nodal Office number and Mail ID -</li>
+                        </ul>
+                    </li>
+                    <li class="italic">How to raise a dispute in CIBIL after repayment after 15 days of the month.*****link</li>
+                    <li class="italic">In case dispute is rejected then mail to nodal officer mentioning dispute ID of CIBIL and details of repayment with updated CIBIL report.</li>
+                </ul>
+                <div class="flex items-start space-x-3 mt-4 border-t border-red-200 pt-4">
+                    <x-heroicon-o-exclamation-triangle class="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                        <h5 class="font-semibold text-red-800 mb-2">Important Note</h5>
+                        <p class="text-sm text-red-700">
+                            <strong>NB—DPD (Late payment) if reported correctly in CIBIL cannot be disputed/rectified.</strong>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -869,7 +792,7 @@
                 </div>
             </div>
         </div>
-    </x-filament>
+    </x-filament::card>
 
     <!-- Footer -->
     <div class="text-center text-sm text-gray-500 border-t pt-6 mt-8">
