@@ -1,4 +1,4 @@
-<?php include "include/header.php"; ?>
+<?php include 'include/header.php'; ?>
 
 
 <section class="hero-about d-flex align-items-center text-white">
@@ -6,7 +6,7 @@
         <h1 class="fw-bold display-4 mb-3 animate__animated animate__fadeInDown">
             About <span style="color:#00c9a7;">Stepup Score</span>
         </h1>
-        
+
         <a href="#about-company" class="btn-hero">
             Know More
         </a>
@@ -303,7 +303,7 @@
   <span>📞 <strong>Toll-Free:</strong> <a href="tel:18002667576">1800-266-7576</a></span>
   <span class="divider">|</span>
   <span>
-    Explore financial growth and earn attractive commissions with StepUp Score with 
+    Explore financial growth and earn attractive commissions with StepUp Score with
     <strong>StepUp Score</strong> – your trusted <strong>Loan DSA Partner</strong>.
   </span>
 </div>
@@ -311,7 +311,7 @@
 
 
 
-<?php include "include/footer.php"; ?>
+<?php include 'include/footer.php'; ?>
 <style>
     .about-section {
   background: linear-gradient(135deg, #f1f9ff, #e6f0ff);

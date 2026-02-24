@@ -267,11 +267,11 @@
                                 ['min' => 750, 'max' => 900, 'label' => 'Excellent']
                             ];
                         @endphp
-                        @foreach($ranges as $range)
+                        @foreach ($ranges as $range)
                             @php $isUserRange = $userScore >= $range['min'] && $userScore <= $range['max']; @endphp
                             <span style="{{ $isUserRange ? 'font-weight: bold; color: #1e40af;' : '' }}">
                                 {{ $range['label'] }}: {{ $range['min'] }}-{{ $range['max'] }}
-                                @if($isUserRange) - Your Score @endif
+                                @if ($isUserRange) - Your Score @endif
                             </span><br>
                         @endforeach
                     </div>
@@ -308,7 +308,7 @@
                     Consumer Loan: {{ $rupeeSymbol }} {{ $processedData['report_summary']['consumer_loan'] ?? '0' }}
                 </div>
                 <div class="col">
-                    @if(($processedData['report_summary']['wo_sett_suit_count'] ?? '0') != '0')
+                    @if (($processedData['report_summary']['wo_sett_suit_count'] ?? '0') != '0')
                         <strong style="color: #dc2626;">Write-off/Settlement</strong><br>
                         {{ $processedData['report_summary']['wo_sett_suit_count'] ?? '0' }} accounts affected<br>
                         Amount: {{ $rupeeSymbol }} {{ $processedData['report_summary']['wo_sett_suit_amount'] ?? '0' }}
@@ -322,7 +322,7 @@
         </div>
 
         <!-- Active Accounts Section -->
-        @if(!empty($processedData['active_accounts_list']))
+        @if (!empty($processedData['active_accounts_list']))
         <div class="section">
             <div class="section-title">ACTIVE ACCOUNTS - DETAILED INFORMATION ({{ count($processedData['active_accounts_list']) }} Account{{ count($processedData['active_accounts_list']) > 1 ? 's' : '' }})</div>
             <table>
@@ -344,7 +344,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($processedData['active_accounts_list'] as $account)
+                    @foreach ($processedData['active_accounts_list'] as $account)
                     <tr>
                         <td>{{ $account['lender_name'] ?? 'N/A' }}<br><small>{{ $account['account_number'] ?? 'N/A' }}</small></td>
                         <td>{{ $account['account_type'] ?? 'N/A' }}</td>
@@ -359,10 +359,10 @@
                         <td class="{{ ($account['overdue_amount'] ?? 0) > 0 ? 'overdue' : 'clean' }}">{{ $rupeeSymbol }} {{ $account['overdue_amount'] ?? '0' }}</td>
                         <td>{{ $account['term_months'] ?? 'N/A' }}</td>
                         <td style="font-size: 9px;">
-                            @if(!empty($account['payment_history']))
+                            @if (!empty($account['payment_history']))
                                 STD: {{ $account['payment_stats']['std_count'] ?? 0 }}<br>
                                 DPD: {{ $account['payment_stats']['dpd_count'] ?? 0 }}<br>
-                                @if(($account['payment_stats']['has_recent_dpd'] ?? false))
+                                @if (($account['payment_stats']['has_recent_dpd'] ?? false))
                                 <strong class="overdue">6M: {{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}</strong><br>
                                 @endif
                                 Total: {{ $account['payment_stats']['total_payments'] ?? 0 }}
@@ -378,7 +378,7 @@
         @endif
 
         <!-- Closed Accounts Section -->
-        @if(isset($processedData['closed_accounts_list']) && is_array($processedData['closed_accounts_list']) && count($processedData['closed_accounts_list']) > 0)
+        @if (isset($processedData['closed_accounts_list']) && is_array($processedData['closed_accounts_list']) && count($processedData['closed_accounts_list']) > 0)
         <div class="section">
             <div class="section-title">CLOSED ACCOUNTS (Top {{ count($processedData['closed_accounts_list']) }})</div>
             <table>
@@ -397,7 +397,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($processedData['closed_accounts_list'] as $account)
+                    @foreach ($processedData['closed_accounts_list'] as $account)
                     <tr>
                         <td>{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td>{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -417,7 +417,7 @@
         @endif
 
         <!-- Negative Accounts Section -->
-        @if(isset($processedData['negative_accounts_list']) && is_array($processedData['negative_accounts_list']) && count($processedData['negative_accounts_list']) > 0)
+        @if (isset($processedData['negative_accounts_list']) && is_array($processedData['negative_accounts_list']) && count($processedData['negative_accounts_list']) > 0)
         <div class="section">
             <div class="section-title">NEGATIVE ACCOUNTS ({{ count($processedData['negative_accounts_list']) }} Account{{ count($processedData['negative_accounts_list']) > 1 ? 's' : '' }})</div>
             <table>
@@ -434,7 +434,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($processedData['negative_accounts_list'] as $account)
+                    @foreach ($processedData['negative_accounts_list'] as $account)
                     <tr class="warning-row">
                         <td>{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td>{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -452,7 +452,7 @@
         @endif
 
         <!-- Action Required Accounts Section -->
-        @if(isset($processedData['action_steps']) && is_array($processedData['action_steps']))
+        @if (isset($processedData['action_steps']) && is_array($processedData['action_steps']))
         <div class="section page-break">
             <div class="section-title">ACCOUNTS REQUIRING ACTION</div>
             <table>
@@ -467,7 +467,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($processedData['action_steps'] as $account)
+                    @foreach ($processedData['action_steps'] as $account)
                     <tr class="{{ $account['overdue_amount'] != '0' ? 'warning-row' : '' }}">
                         <td>{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td>{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -510,7 +510,7 @@
         @endif
 
         <!-- Scoring Summary Section -->
-        @if(isset($processedData['scoring_summary']))
+        @if (isset($processedData['scoring_summary']))
         <div class="section">
             <div class="section-title">SCORING SUMMARY</div>
             <div class="score-prediction">
@@ -542,11 +542,11 @@
 
             <div class="steps-container">
                 <!-- Option A - Normal Method -->
-                @if(isset($processedData['improvements']['normal_method']))
+                @if (isset($processedData['improvements']['normal_method']))
                 <div class="step-column">
                     <div class="step-box normal-method">
                         <div class="step-header" style="color: #ea580c;">OPTION A - NORMAL METHOD</div>
-                        @foreach($processedData['improvements']['normal_method'] as $index => $step)
+                        @foreach ($processedData['improvements']['normal_method'] as $index => $step)
                         <div class="step-item">
                             <strong>Step {{ $index + 1 }}: {{ $step['action'] ?? 'N/A' }}</strong><br>
                             Expected Score: {{ $step['score'] ?? 'N/A' }}<br>
@@ -558,11 +558,11 @@
                 @endif
 
                 <!-- Option B - Faster Method -->
-                @if(isset($processedData['improvements']['faster_method']))
+                @if (isset($processedData['improvements']['faster_method']))
                 <div class="step-column">
                     <div class="step-box faster-method">
                         <div class="step-header" style="color: #059669;">OPTION B - FASTER METHOD</div>
-                        @foreach($processedData['improvements']['faster_method'] as $index => $step)
+                        @foreach ($processedData['improvements']['faster_method'] as $index => $step)
                         <div class="step-item">
                             <strong>Step {{ $index + 1 }}: {{ $step['action'] ?? 'N/A' }}</strong><br>
                             Expected Score: {{ $step['score'] ?? 'N/A' }}<br>

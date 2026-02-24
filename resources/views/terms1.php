@@ -96,9 +96,9 @@
     <h1>Terms & Conditions – StepUp Score Partner Program</h1>
 
     <p>
-      The <strong>StepUp Score Partner Program Code of Conduct</strong> has been established to 
-      protect the rights, trust, and safety of all individuals associated with the program. 
-      However, each Partner remains responsible for their own actions, and StepUp Score assumes 
+      The <strong>StepUp Score Partner Program Code of Conduct</strong> has been established to
+      protect the rights, trust, and safety of all individuals associated with the program.
+      However, each Partner remains responsible for their own actions, and StepUp Score assumes
       no responsibility or liability in this regard.
     </p>
 
@@ -122,7 +122,7 @@
 
     <div class="contact-box">
       <p>
-        For further details or clarifications, please contact us at:  
+        For further details or clarifications, please contact us at:
         📩 <a href="mailto:info@stepupscore.com">support@stepupscore.com</a>
       </p>
     </div>

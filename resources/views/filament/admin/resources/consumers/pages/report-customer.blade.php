@@ -124,7 +124,7 @@
                                 ];
                             @endphp
 
-                            @foreach($ranges as $range)
+                            @foreach ($ranges as $range)
                                 @php
                                     $isUserRange = $userScore >= $range['min'] && $userScore <= $range['max'];
                                 @endphp
@@ -141,7 +141,7 @@
                                             {{ $range['min'] }}-{{ $range['max'] }}
                                         </span>
                                     </div>
-                                    @if($isUserRange)
+                                    @if ($isUserRange)
                                         <div class="flex items-center space-x-1">
                                             <span class="text-xs font-bold text-{{ $range['color'] }}-600">{{ $userScore }}</span>
                                             <x-heroicon-o-check-circle class="h-3 w-3 text-{{ $range['color'] }}-500" />
@@ -226,7 +226,7 @@
             </div>
 
             <!-- Write-off/Settlement Alert (if exists) -->
-            @if(($processedData['report_summary']['wo_sett_suit_count'] ?? '0') != '0')
+            @if (($processedData['report_summary']['wo_sett_suit_count'] ?? '0') != '0')
             <div class="bg-danger-50 border border-danger-200 rounded-lg p-4">
                 <div class="flex items-start space-x-2">
                     <x-heroicon-o-exclamation-triangle class="h-4 w-4 text-danger-600 flex-shrink-0 mt-0.5" />
@@ -250,7 +250,7 @@
     </x-filament::section>
 
     <!-- Active Accounts Section -->
-    @if(!empty($processedData['active_accounts_list']))
+    @if (!empty($processedData['active_accounts_list']))
     <x-filament::section>
         <x-slot name="heading">
             Active Accounts - Detailed Information
@@ -287,7 +287,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white">
-                    @foreach($processedData['active_accounts_list'] as $index => $account)
+                    @foreach ($processedData['active_accounts_list'] as $index => $account)
                         @php
                             $hasPaymentHistory = !empty($account['payment_history']);
                             $isEven = $index % 2 == 0;
@@ -351,7 +351,7 @@
                             <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-900">{{ $account['term_months'] ?? 'N/A' }}</td>
                         </tr>
 
-                        @if($hasPaymentHistory)
+                        @if ($hasPaymentHistory)
                             <!-- Payment History Row -->
                             <tr class="{{ $paymentRowBg }}">
                                 <td colspan="12" class="px-6 py-4 border-b border-gray-300">
@@ -367,7 +367,7 @@
                                                 <x-filament::badge color="warning" size="xs" class="px-4">
                                                     DPD: {{ $account['payment_stats']['dpd_count'] ?? 0 }}
                                                 </x-filament::badge>
-                                                @if(($account['payment_stats']['has_recent_dpd'] ?? false))
+                                                @if (($account['payment_stats']['has_recent_dpd'] ?? false))
                                                 <x-filament::badge color="danger" size="xs" class="px-4">
                                                     Recent (6M): {{ $account['payment_stats']['dpd_last_6_months'] ?? 0 }}
                                                 </x-filament::badge>
@@ -376,7 +376,7 @@
                                         </div>
 
                                         <div class="grid grid-cols-12 gap-2 lg:gap-3">
-                                            @foreach($account['payment_history'] as $payment)
+                                            @foreach ($account['payment_history'] as $payment)
                                                 <div class="text-center">
                                                     <div class="text-xs text-gray-500 mb-1 font-medium">{{ $payment['month'] }}</div>
                                                     <x-filament::badge :color="$payment['badge_color'] ?? 'gray'" size="xs" class="px-4">
@@ -403,7 +403,7 @@
                         @endif
 
                         <!-- Account Separator (except for last account) -->
-                        @if(!$loop->last)
+                        @if (!$loop->last)
                         <tr>
                             <td colspan="12" class="h-2 bg-gray-200 border-b-2 border-gray-400"></td>
                         </tr>
@@ -434,7 +434,7 @@
     @endif
 
     <!-- Closed Accounts Section -->
-    @if(isset($processedData['closed_accounts_list']) && is_array($processedData['closed_accounts_list']))
+    @if (isset($processedData['closed_accounts_list']) && is_array($processedData['closed_accounts_list']))
     <x-filament::section>
         <x-slot name="heading">
             Closed Accounts
@@ -462,7 +462,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($processedData['closed_accounts_list'] as $account)
+                    @foreach ($processedData['closed_accounts_list'] as $account)
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-700">{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -498,7 +498,7 @@
     @endif
 
     <!-- Negative Accounts Section -->
-    @if(isset($processedData['negative_accounts_list']) && is_array($processedData['negative_accounts_list']) && count($processedData['negative_accounts_list']) > 0)
+    @if (isset($processedData['negative_accounts_list']) && is_array($processedData['negative_accounts_list']) && count($processedData['negative_accounts_list']) > 0)
     <x-filament::section>
         <x-slot name="heading">
             Negative Accounts
@@ -525,7 +525,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($processedData['negative_accounts_list'] as $account)
+                    @foreach ($processedData['negative_accounts_list'] as $account)
                     <tr class="hover:bg-danger-25">
                         <td class="px-4 py-2 text-sm text-gray-900">{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td class="px-4 py-2 text-sm text-gray-900">{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -548,7 +548,7 @@
     @endif
 
     <!-- Scoring Summary Section -->
-    @if(isset($processedData['scoring_summary']))
+    @if (isset($processedData['scoring_summary']))
     <x-filament::section>
         <x-slot name="heading">
             Scoring Summary
@@ -596,7 +596,7 @@
     @endif
 
     <!-- Action Required Accounts Section -->
-    @if(isset($processedData['action_steps']) && is_array($processedData['action_steps']))
+    @if (isset($processedData['action_steps']) && is_array($processedData['action_steps']))
     <x-filament::section>
         <x-slot name="heading">
             Accounts Requiring Action
@@ -615,7 +615,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($processedData['action_steps'] as $account)
+                    @foreach ($processedData['action_steps'] as $account)
                     <tr class="{{ $account['overdue_amount'] != '0' ? 'bg-danger-25' : 'hover:bg-gray-50' }}">
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $account['lender_name'] ?? 'N/A' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-700">{{ $account['account_number'] ?? 'N/A' }}</td>
@@ -684,12 +684,12 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- Option A - Normal Method -->
-            @if(isset($processedData['improvements']['normal_method']))
+            @if (isset($processedData['improvements']['normal_method']))
             <x-filament::card>
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Normal Method</h3>
 
                 <div class="space-y-4">
-                    @foreach($processedData['improvements']['normal_method'] as $index => $step)
+                    @foreach ($processedData['improvements']['normal_method'] as $index => $step)
                     <div class="border-l-4 border-warning-500 pl-4 py-3 bg-warning-50">
                         <div class="font-semibold text-gray-800">Step {{ $index + 1 }}: {{ $step['action'] ?? 'N/A' }}</div>
                         <div class="mt-2 space-x-2">
@@ -707,12 +707,12 @@
             @endif
 
             <!-- Option B - Faster Method -->
-            @if(isset($processedData['improvements']['faster_method']))
+            @if (isset($processedData['improvements']['faster_method']))
             <x-filament::card>
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Faster Method</h3>
 
                 <div class="space-y-4">
-                    @foreach($processedData['improvements']['faster_method'] as $index => $step)
+                    @foreach ($processedData['improvements']['faster_method'] as $index => $step)
                     <div class="border-l-4 border-success-500 pl-4 py-3 bg-success-50">
                         <div class="font-semibold text-gray-800">Step {{ $index + 1 }}: {{ $step['action'] ?? 'N/A' }}</div>
                         <div class="mt-2 space-x-2">

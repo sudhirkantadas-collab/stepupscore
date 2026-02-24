@@ -1,5 +1,5 @@
 <?php
-include "include/header.php";
+include 'include/header.php';
 ?>
 
 <section class="cibil-banner">
@@ -36,7 +36,7 @@ include "include/header.php";
 
       <!-- Right Content -->
       <div class="banner-info">
-        
+
         <img src="req/cibil1.jpg" alt="CIBIL Score" class="info-img">
 
         <h4>Learn. Plan. Protect. All in one place.<br>Here's how.</h4>
@@ -176,27 +176,27 @@ include "include/header.php";
   <div class="container">
     <h2>What is CIBIL Score?</h2>
     <p>
-      Your CIBIL score is a <strong>3-digit numeric summary</strong> of your credit history 
-      and ranges between <strong>300 and 900</strong>. It represents your past credit behaviour 
-      and depicts how well you have managed credit products, like personal loans, credit cards, 
+      Your CIBIL score is a <strong>3-digit numeric summary</strong> of your credit history
+      and ranges between <strong>300 and 900</strong>. It represents your past credit behaviour
+      and depicts how well you have managed credit products, like personal loans, credit cards,
       home loans, etc.
     </p>
 
     <p>
-      <strong>CIBIL</strong> is one of the 4 Credit Information Companies (CICs) or Credit 
+      <strong>CIBIL</strong> is one of the 4 Credit Information Companies (CICs) or Credit
       Bureaus in India that maintain your credit score and credit report.
     </p>
 
     <p>
-      Credit score, also commonly referred to as "<strong>CIBIL score</strong>" - provided by 
-      <strong>TransUnion CIBIL</strong>, is primarily a measure of your ability to borrow from 
+      Credit score, also commonly referred to as "<strong>CIBIL score</strong>" - provided by
+      <strong>TransUnion CIBIL</strong>, is primarily a measure of your ability to borrow from
       banks and NBFCs/HFCs.
     </p>
 
     <p>
-      Your credit score is calculated and generated based on your credit information provided 
-      by the lenders to these credit bureaus. To ensure bureaus have your latest credit 
-      information, <strong>RBI has mandated all lenders</strong> to report the updated credit 
+      Your credit score is calculated and generated based on your credit information provided
+      by the lenders to these credit bureaus. To ensure bureaus have your latest credit
+      information, <strong>RBI has mandated all lenders</strong> to report the updated credit
       information to all bureaus every 15 days.
     </p>
   </div>
@@ -417,5 +417,5 @@ include "include/header.php";
 
 
 <?php
-include "include/footer.php";
+include 'include/footer.php';
 ?>

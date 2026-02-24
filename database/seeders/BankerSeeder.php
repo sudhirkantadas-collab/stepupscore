@@ -12,10 +12,10 @@ class BankerSeeder extends Seeder
     {
         User::factory()->create([
             'first_name' => 'Banker',
-            'last_name'  => 'Officer',
-            'email'      => 'banker@stepupscore.app',
-            'password'   => 'password',
-            'user_role'  => UserRole::BANKER,
+            'last_name' => 'Officer',
+            'email' => 'banker@stepupscore.app',
+            'password' => 'password',
+            'user_role' => UserRole::BANKER,
         ]);
     }
 }

@@ -8,5 +8,5 @@ use Laravel\Ai\Responses\StructuredAgentResponse;
 
 interface CibilReportExtractor
 {
-    public function extract(Consumer $consumer): null | array | AgentResponse | StructuredAgentResponse;
+    public function extract(Consumer $consumer): null|array|AgentResponse|StructuredAgentResponse;
 }

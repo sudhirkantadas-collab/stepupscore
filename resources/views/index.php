@@ -1,5 +1,5 @@
 <?php
-include "include/header.php";
+include 'include/header.php';
 ?>
 
 <section class="custom-banner">
@@ -9,8 +9,8 @@ include "include/header.php";
     <div class="custom-banner-text">
       <h1>India’s 1st Instant Personalized Credit Plan</h1>
       <p>
-        Get your <strong>PDF Report</strong> for CIBIL repair and score improvement.  
-        Track your financial health with confidence and improve your loan eligibility.  
+        Get your <strong>PDF Report</strong> for CIBIL repair and score improvement.
+        Track your financial health with confidence and improve your loan eligibility.
       </p>
       <ul class="features">
         <li>✔ Free CIBIL Score Check</li>
@@ -64,9 +64,9 @@ include "include/header.php";
 
       <!-- Consent Note -->
       <p class="consent">
-        You hereby consent to <strong>StepUp Score</strong> being appointed as your authorised 
-        representative to receive your Credit Information from CIBIL for the purpose of Credit Risk 
-        Assessment. You hereby agree to the 
+        You hereby consent to <strong>StepUp Score</strong> being appointed as your authorised
+        representative to receive your Credit Information from CIBIL for the purpose of Credit Risk
+        Assessment. You hereby agree to the
         <a href="#" class="terms-link">Terms & Conditions</a>.
       </p>
     </div>
@@ -74,7 +74,7 @@ include "include/header.php";
   <!-- Final Paragraph CTA -->
       <div class="cta-box">
         <p>
-          Get Customized CIBIL Report – 
+          Get Customized CIBIL Report –
           <a href="#" class="cta-link">Click to know more</a>
         </p>
       </div>
@@ -481,7 +481,7 @@ include "include/header.php";
 
 <!--youtube section start-->
   <style>
-    
+
        .scroll-wrapper {
       overflow: hidden;
       white-space: nowrap;
@@ -523,8 +523,8 @@ include "include/header.php";
     }
 
     /* Centered YouTube Play Button */
-    
-    
+
+
 
     /* Keyframes for smooth infinite scroll */
     @keyframes scroll {
@@ -542,7 +542,7 @@ include "include/header.php";
 </div>
     <div class="scroll-wrapper">
     <div class="youtube-section" id="scroll-content">
-      
+
       <div class="video-card">
         <a href="https://www.youtube.com/watch?v=2659RLOMXhE" target="_blank">
           <img src="https://static0.howtogeekimages.com/wordpress/wp-content/uploads/2023/11/25-1.png" alt="Video 1">
@@ -784,7 +784,7 @@ include "include/header.php";
 
 
 <?php
-include "include/footer.php";
+include 'include/footer.php';
 ?>
 
 
