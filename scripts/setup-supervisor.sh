@@ -7,6 +7,13 @@ APP_DIR="/home/user/htdocs/StepUpScore"
 SUPERVISOR_CONF="/etc/supervisor/conf.d/laravel-worker.conf"
 USER="root"
 LOG_FILE="/home/user/htdocs/logs/worker.log"
+LOG_DIR="/home/user/htdocs/logs"
+# Ensure log directory exists
+if [ ! -d "$LOG_DIR" ]; then
+    echo "Creating log directory $LOG_DIR..."
+    sudo mkdir -p "$LOG_DIR"
+    sudo chown $USER "$LOG_DIR"
+fi
 
 # Install Supervisor if not present
 if ! command -v supervisorctl &> /dev/null; then

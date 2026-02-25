@@ -15,7 +15,7 @@ composer install --no-interaction --prefer-dist --optimize-autoloader
 # 2. Install/update NPM dependencies and build assets (if applicable)
 if [ -f package.json ]; then
     echo "🔨 Installing NPM dependencies and building assets..."
-    npm ci --omit=dev
+    npm install --silent
     npm run build
 fi
 
