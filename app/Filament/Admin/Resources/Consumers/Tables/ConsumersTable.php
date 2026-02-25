@@ -16,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
@@ -133,7 +134,6 @@ class ConsumersTable
                     ->numeric()
                     ->sortable(),
             ])
-
             ->filters([
                 TrashedFilter::make(),
             ])
@@ -176,7 +176,7 @@ class ConsumersTable
                     EditAction::make(),
                     DeleteAction::make(),
                 ]),
-            ])
+            ], position: RecordActionsPosition::BeforeColumns)
             ->emptyStateActions([
                 Action::make('create')
                     ->label('Create Consumer')

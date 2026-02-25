@@ -67,7 +67,7 @@ class ReportCustomer extends Page
             Action::make('reparse')
                 ->label('Reparse CIBIL Report')
                 ->icon(Heroicon::ArrowPathRoundedSquare)
-                ->color('warning')
+                ->color('primary')
                 ->action(function () {
                     $user = Filament::auth()->user();
                     event(new CibilReportUploaded($this->record, $user));
@@ -83,7 +83,7 @@ class ReportCustomer extends Page
                 Action::make('download_uploaded_cibil')
                     ->label('Uploaded CIBIL')
                     ->icon(Heroicon::DocumentArrowDown)
-                    ->color('secondary')
+                    ->color('info')
                     ->action(function () {
                         $documentPath = $this->record->cibil_document;
                         if ($documentPath && Storage::exists($documentPath)) {

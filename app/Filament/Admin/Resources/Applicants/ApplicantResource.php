@@ -21,6 +21,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -331,7 +332,7 @@ class ApplicantResource extends Resource
                             ]);
                         }),
                 ]),
-            ]);
+            ], position: RecordActionsPosition::BeforeColumns);
     }
 
     public static function getPages(): array
