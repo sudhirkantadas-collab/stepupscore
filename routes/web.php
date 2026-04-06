@@ -74,7 +74,7 @@ Route::get('/test', function () {
 
         dd($e->rateLimits, $hit_limit, $input_token_limit);
     }
-
+});
 Route::get('home', function () {
     return view('home');
 });

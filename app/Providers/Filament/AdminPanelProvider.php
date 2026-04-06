@@ -67,9 +67,9 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('images/favicon.png'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->databaseNotifications()
-            ->databaseNotificationsPolling('30s')
-            ->plugins([
-                PaletteSwitcherPlugin::make()
-            ]);
+            ->databaseNotificationsPolling('30s');
+            // ->plugins([
+            //     PaletteSwitcherPlugin::make()
+            // ]);
     }
 }
