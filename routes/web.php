@@ -5,10 +5,6 @@ use App\Http\Controllers\PartnerApplicationController;
 use App\Http\Controllers\PartnerProgramController;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
-use Prism\Bedrock\Bedrock;
-use Prism\Prism\Exceptions\PrismRateLimitedException;
-use Prism\Prism\Prism;
-use Prism\Prism\ValueObjects\ProviderRateLimit;
 
 Route::get('/', function () {
     return view('welcome');
@@ -79,4 +75,6 @@ Route::get('/test', function () {
         dd($e->rateLimits, $hit_limit, $input_token_limit);
     }
 
+Route::get('home', function () {
+    return view('home');
 });

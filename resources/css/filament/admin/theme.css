@@ -1,6 +1,5 @@
-/* @import '../../../../vendor/filament/filament/resources/css/theme.css'; */
-@import '../../../../vendor/filafly/brisk/resources/css/theme.css';
-
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@source '../../../../vendor/octopyid/filament-palette/resources';
 @source '../../../../app/Filament/Admin/**/*';
 @source '../../../../resources/views/filament/admin/**/*';
 
@@ -12,6 +11,6 @@
     filter: invert(1) hue-rotate(180deg);
 }
 
-.fi-topbar {
+/* .fi-topbar {
     background-color: oklch(0.73 0.2 143.08) !important;
-}
+} */

@@ -2,11 +2,11 @@
 
 namespace App\Listeners;
 
+use App\Contracts\CibilReportExtractor;
 use App\Enums\ConsumerCibilReportStatus;
 use App\Events\CibilReportUploaded;
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
 use App\Models\CibilProcessingLog;
-use App\Services\CibilReportExtractorService;
 use Exception;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -14,15 +14,29 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Spatie\PdfToText\Pdf;
 use Throwable;
 
 class ProcessCibilReport implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    /**
+     * Maximum number of retry attempts
+     */
+    public int $tries = 1;
+
+    /**
+     * Backoff intervals in seconds between retries
+     */
+    public array $backoff = [30, 60, 120];
+
+    /**
+     * Job timeout in seconds (10 minutes)
+     */
+    public int $timeout = 600;
+
     public function __construct(
-        private CibilReportExtractorService $extractorService
+        private CibilReportExtractor $extractorService
     ) {}
 
     public function handle(CibilReportUploaded $event): void
@@ -64,9 +78,7 @@ class ProcessCibilReport implements ShouldQueue
                 throw new Exception('CIBIL report document not found');
             }
 
-            $pdfText = Pdf::getText(Storage::path($consumer->cibil_document));
-
-            $structuredData = $this->extractorService->extractReportData($pdfText);
+            $structuredData = $this->extractorService->extract($consumer);
 
             $endTime = microtime(true);
             $processingTime = $endTime - $startTime;
@@ -124,12 +136,14 @@ class ProcessCibilReport implements ShouldQueue
 
             Log::error('CIBIL report processing failed', [
                 'consumer_id' => $consumer->id,
+                'attempt' => $this->attempts(),
+                'max_tries' => $this->tries,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            // Release the job back to the queue for retry
-            $this->release(30); // Retry after 30 seconds
+            // Re-throw to let Laravel handle retry with backoff
+            throw $e;
         }
     }
 

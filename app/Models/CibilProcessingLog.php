@@ -22,19 +22,6 @@ class CibilProcessingLog extends Model
         'processed_at',
     ];
 
-    public function consumer(): BelongsTo
-    {
-        return $this->belongsTo(Consumer::class);
-    }
-
-    protected function casts(): array
-    {
-        return [
-            'context' => 'array',
-            'processed_at' => 'datetime',
-        ];
-    }
-
     // Helper method to create log entries
     public static function createLog(
         int $consumerId,
@@ -57,5 +44,18 @@ class CibilProcessingLog extends Model
             'attempt_number' => $attemptNumber,
             'processed_at' => now(),
         ]);
+    }
+
+    public function consumer(): BelongsTo
+    {
+        return $this->belongsTo(Consumer::class);
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'context' => 'array',
+            'processed_at' => 'datetime',
+        ];
     }
 }

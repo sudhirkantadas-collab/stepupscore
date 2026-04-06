@@ -2,11 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\ConsumerStatus;
+use App\Enums\Gender;
 use App\Models\Consumer;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
-use App\Enums\Gender;
-use App\Enums\ConsumerStatus;
 
 class ConsumerFactory extends Factory
 {

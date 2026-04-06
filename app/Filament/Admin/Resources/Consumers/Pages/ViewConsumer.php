@@ -3,9 +3,7 @@
 namespace App\Filament\Admin\Resources\Consumers\Pages;
 
 use App\Filament\Admin\Resources\Consumers\ConsumerResource;
-use Dom\Text;
 use Filament\Actions\EditAction;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Section;
@@ -15,13 +13,6 @@ use Filament\Support\Enums\FontWeight;
 class ViewConsumer extends ViewRecord
 {
     protected static string $resource = ConsumerResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            EditAction::make(),
-        ];
-    }
 
     public function infolist(Schema $schema): Schema
     {
@@ -158,5 +149,12 @@ class ViewConsumer extends ViewRecord
                     ->collapsible()
                     ->collapsed(),
             ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            EditAction::make(),
+        ];
     }
 }
