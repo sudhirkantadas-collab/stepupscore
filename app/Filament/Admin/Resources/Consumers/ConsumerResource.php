@@ -23,13 +23,17 @@ class ConsumerResource extends Resource
 {
     protected static ?string $model = Consumer::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Consumer Management';
+    protected static string|UnitEnum|null $navigationGroup = 'Customer Management';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::UserGroup;
 
-    protected static ?string $navigationLabel = 'Consumers';
+    protected static ?string $navigationLabel = 'Customer Details';
 
     protected static ?string $recordTitleAttribute = 'full_name';
+    public static function shouldRegisterNavigation(): bool
+{
+    return auth()->check() && auth()->user()?->isAdmin();
+}
 
     public static function getGloballySearchableAttributes(): array
     {

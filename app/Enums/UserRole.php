@@ -13,7 +13,8 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
     case ADMIN = 'admin';
     case BANKER = 'banker';
     case HR = 'hr';
-    case EMPLOYEE = 'employee';
+    case EXECUTIVE = 'executive';
+    case PARTNER = 'partner';
 
     public function getColor(): string
     {
@@ -21,7 +22,8 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::ADMIN => 'danger',
             self::BANKER => 'primary',
             self::HR => 'success',
-            self::EMPLOYEE => 'info',
+            self::EXECUTIVE => 'info',
+            self::PARTNER => 'warning',
         };
     }
 
@@ -31,7 +33,8 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::ADMIN => Heroicon::User,
             self::BANKER => Heroicon::User,
             self::HR => Heroicon::User,
-            self::EMPLOYEE => Heroicon::User,
+            self::EXECUTIVE => Heroicon::User,
+            self::PARTNER => Heroicon::User,
         };
     }
 
@@ -41,7 +44,8 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::ADMIN => 'Administrator',
             self::BANKER => 'Banker',
             self::HR => 'HR',
-            self::EMPLOYEE => 'Employee',
+            self::EXECUTIVE => 'Executive',
+            self::PARTNER => 'Partner',
         };
     }
 }

@@ -25,7 +25,23 @@
 <!-- Font Awesome CDN for Icons -->
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    ul li {
+    position: relative;
+}
 
+ul li ul {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 0;
+}
+
+ul li:hover > ul li ul  {
+    display: block;
+    margin-left: 80px;
+}
+</style>
 </head>
 
 <body>
@@ -119,13 +135,28 @@
                                 </li>
                                 <li><a href="#" title="">Calculator</a></li>
                                 <!--<li><a href="contact.php" title="">Package</a></li>-->
-                                <li><a href="#" title="">Login</a>
-                                    <ul>
-                                        <li><a href="#" title="">Partner</a></li>
-                                        <li><a href="#" title="">Customer</a></li>
-                                        <li><a href="#" title="">Admin</a></li>
-                                    </ul>
-                                </li>
+                               <li>
+    <a href="#" title="">Login</a>
+    <ul>
+        {{-- <li>
+            <a href="#" title="">Channel Partner</a>
+            <ul>
+                <li><a href="#" title="">Authorized C.P</a></li>
+                <li><a href="#" title="">Unauthorized C.P</a></li>
+            </ul>
+        </li> --}}
+
+        {{-- <li><a href="#" title="">Customer</a></li>
+        <li><a href="#" title="">Executive</a></li> --}}
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Channel Partner</a></li>
+
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Customer</a></li>
+
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Executive</a></li>
+
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Admin</a></li>
+    </ul>
+</li>
                             </ul>
                         </nav>
                         <!--nav end-->
@@ -191,13 +222,23 @@
                 </li>
                 <li><a href="#" title="">Calculator</a></li>
                 <!--<li><a href="contact.php" title="">Package</a></li>-->
-                <li><a href="#" title="">Login</a>
-                    <ul>
-                        <li><a href="#" title="">Partner</a></li>
-                        <li><a href="#" title="">Customer</a></li>
-                        <li><a href="#" title="">Admin</a></li>
-                    </ul>
-                </li>
+                                  <li>
+    <a href="#" title="">Login</a>
+    <ul>
+        <li>
+            <a href="#" title="">Channel Partner</a>
+            <ul>
+                <li><a href="#" title="">Authorized C.P</a></li>
+                <li><a href="#" title="">Unauthorized C.P</a></li>
+            </ul>
+        </li>
+
+        <li><a href="#" title="">Customer</a></li>
+        <li><a href="#" title="">Executive</a></li>
+
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Admin</a></li>
+    </ul>
+</li>
             </ul>
             <ul class="social-links">
                 <li><a href="#" title=""><i class="fab fa-facebook-f"></i></a></li>

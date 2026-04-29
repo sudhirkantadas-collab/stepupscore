@@ -179,8 +179,7 @@ class ConsumersTable
             ], position: RecordActionsPosition::BeforeColumns)
             ->emptyStateActions([
                 Action::make('create')
-                    ->label('Create Consumer')
-                    // ->url(route('Consumers.Pages.create'))
+                    ->label('Create Customer')
                     ->icon('heroicon-m-plus')
                     ->button(),
             ])

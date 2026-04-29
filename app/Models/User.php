@@ -35,6 +35,7 @@ class User extends Authenticatable implements HasName
         'state',
         'city',
         'address',
+        'status', // ✅ Added — required for activate/suspend actions to work
     ];
 
     protected $hidden = [
@@ -61,6 +62,10 @@ class User extends Authenticatable implements HasName
         return $this->getFullNameAttribute();
     }
 
+    // ──────────────────────────────────────────
+    // Role Helpers
+    // ──────────────────────────────────────────
+
     public function isAdmin(): bool
     {
         return $this->user_role === UserRole::ADMIN;
@@ -71,22 +76,60 @@ class User extends Authenticatable implements HasName
         return $this->user_role === UserRole::HR;
     }
 
-    public function isEmployee(): bool
+    public function isExecutive(): bool
     {
-        return $this->user_role === UserRole::EMPLOYEE;
+        return $this->user_role === UserRole::EXECUTIVE;
     }
+
+    public function isBanker(): bool
+    {
+        return $this->user_role === UserRole::BANKER;
+    }
+
+    public function isPartner(): bool
+    {
+        return $this->user_role === UserRole::PARTNER;
+    }
+
+    // ──────────────────────────────────────────
+    // Status Helpers
+    // ──────────────────────────────────────────
+
+    public function isActive(): bool
+    {
+        return $this->status === UserStatus::ACTIVE;
+    }
+
+    public function isInactive(): bool
+    {
+        return $this->status === UserStatus::INACTIVE;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->status === UserStatus::SUSPENDED;
+    }
+
+    public function canLogin(): bool
+    {
+        return $this->status->canLogin(); // delegates to UserStatus enum
+    }
+
+    // ──────────────────────────────────────────
+    // Casts
+    // ──────────────────────────────────────────
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-            'date_of_birth' => 'datetime',
-            'user_role' => UserRole::class,
-            'department' => Department::class,
-            'designation' => Designation::class,
-            'gender' => Gender::class,
-            'status' => UserStatus::class,
+            'password'          => 'hashed',
+            'date_of_birth'     => 'datetime',
+            'user_role'         => UserRole::class,
+            'department'        => Department::class,
+            'designation'       => Designation::class,
+            'gender'            => Gender::class,
+            'status'            => UserStatus::class,
         ];
     }
 }

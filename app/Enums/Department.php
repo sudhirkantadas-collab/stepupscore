@@ -13,6 +13,8 @@ enum Department: string implements HasColor, HasIcon, HasLabel
     case SALES = 'sales';
     case MANAGEMENT = 'management';
     case SUPPORT = 'support';
+    case PARTNER= 'partner';
+    case SALES_SUPPORT = 'sales_support';
 
     public function getColor(): string
     {
@@ -20,6 +22,9 @@ enum Department: string implements HasColor, HasIcon, HasLabel
             self::SALES => 'info',
             self::MANAGEMENT => 'success',
             self::SUPPORT => 'primary',
+            self::PARTNER => 'warning',
+            self::SALES_SUPPORT => 'danger',
+
         };
     }
 
@@ -29,6 +34,8 @@ enum Department: string implements HasColor, HasIcon, HasLabel
             self::SALES => Heroicon::Briefcase,
             self::MANAGEMENT => Heroicon::Cog8Tooth,
             self::SUPPORT => Heroicon::UserGroup,
+            self::PARTNER => Heroicon::HandThumbUp,
+            self::SALES_SUPPORT => Heroicon::Lifebuoy,
         };
     }
 
@@ -38,6 +45,8 @@ enum Department: string implements HasColor, HasIcon, HasLabel
             self::SALES => 'Sales',
             self::MANAGEMENT => 'Management',
             self::SUPPORT => 'Support',
+            self::PARTNER => 'Partner',
+            self::SALES_SUPPORT => 'Sales Support',
         };
     }
 }

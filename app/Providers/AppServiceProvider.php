@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Contracts\CibilReportExtractor;
+use App\Models\Partner;
+use App\Policies\PartnerPolicy;
 use App\Services\Extractors\CibilReportExtractorAgent;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // ✅ Register Partner policy
+        Gate::policy(Partner::class, PartnerPolicy::class);
     }
 }

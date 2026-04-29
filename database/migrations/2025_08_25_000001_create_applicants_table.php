@@ -18,15 +18,21 @@ return new class extends Migration
             $table->string('branch_name');
             $table->string('city');
             $table->string('state');
+            $table->string('department')->nullable();
+            $table->string('job_role')->nullable();
+            $table->string('job_type')->nullable();
             $table->string('location');
-            $table->string('experience');
+            $table->string('experience')->nullable();
             $table->string('email_id');
             $table->string('mobile_number');
             $table->text('address');
             $table->date('date_of_joining')->nullable();
             $table->decimal('salary', 12, 2)->nullable();
             $table->string('status')->default(ApplicantStatus::INITIATED);
-
+            $table->date('date_of_birth')->nullable();
+            $table->string('gender')->nullable();
+            $table->string('aadhaar_number')->nullable();
+            $table->string('pan_number')->nullable();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
             $table->softDeletes();

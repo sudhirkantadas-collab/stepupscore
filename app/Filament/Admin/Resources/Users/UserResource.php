@@ -7,9 +7,11 @@ use App\Enums\Designation;
 use App\Enums\Gender;
 use App\Enums\NavigationGroup;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Filament\Admin\Resources\Users\Pages\ManageUsers;
 use App\Models\User;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -18,12 +20,12 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\RecordActionsPosition;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -41,6 +43,11 @@ class UserResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::SETUP;
 
     protected static ?string $recordTitleAttribute = 'full_name';
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return auth()->check() && auth()->user()?->isAdmin();
+    }
 
     public static function getGloballySearchableAttributes(): array
     {
@@ -206,27 +213,50 @@ class UserResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            // ->filters([
-            //     TrashedFilter::make(),
-            // ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()
                         ->slideOver(),
                     EditAction::make()
                         ->slideOver(),
-                    // DeleteAction::make(),
-                    // ForceDeleteAction::make(),
-                    // RestoreAction::make(),
+
+                    // ✅ Activate — shown when INACTIVE or SUSPENDED
+                    Action::make('activate')
+                        ->label('Activate')
+                        ->icon(Heroicon::CheckCircle)
+                        ->color('success')
+                        ->visible(fn (User $record) => $record->status !== UserStatus::ACTIVE)
+                        ->requiresConfirmation()
+                        ->modalHeading('Activate User')
+                        ->modalDescription('This user will be able to login once activated.')
+                        ->action(function (User $record): void {
+                            $record->update(['status' => UserStatus::ACTIVE]);
+                            Notification::make()
+                                ->title('User Activated')
+                                ->body("{$record->full_name} can now login.")
+                                ->success()
+                                ->send();
+                        }),
+
+                    // ✅ Suspend — shown only when ACTIVE
+                    Action::make('suspend')
+                        ->label('Suspend')
+                        ->icon(Heroicon::XCircle)
+                        ->color('danger')
+                        ->visible(fn (User $record) => $record->status === UserStatus::ACTIVE)
+                        ->requiresConfirmation()
+                        ->modalHeading('Suspend User')
+                        ->modalDescription('This user will be blocked from logging in immediately.')
+                        ->action(function (User $record): void {
+                            $record->update(['status' => UserStatus::SUSPENDED]);
+                            Notification::make()
+                                ->title('User Suspended')
+                                ->body("{$record->full_name} has been suspended.")
+                                ->danger()
+                                ->send();
+                        }),
                 ]),
             ], position: RecordActionsPosition::BeforeColumns);
-        // ->toolbarActions([
-        //     BulkActionGroup::make([
-        //         DeleteBulkAction::make(),
-        //         ForceDeleteBulkAction::make(),
-        //         RestoreBulkAction::make(),
-        //     ]),
-        // ]);
     }
 
     public static function getPages(): array

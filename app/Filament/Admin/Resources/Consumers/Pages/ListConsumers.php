@@ -14,7 +14,7 @@ class ListConsumers extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Add Consumer')
+                ->label('Add Customer')
                 ->icon('heroicon-o-user-plus'),
         ];
     }
