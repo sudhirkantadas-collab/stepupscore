@@ -6,6 +6,7 @@ use App\Enums\ApplicantStatus;
 use App\Enums\Department;
 use App\Enums\Gender;
 use App\Enums\NavigationGroup;
+use App\Enums\UserRole;
 use App\Filament\Admin\Resources\Applicants\Pages\ManageApplicants;
 use App\Models\Applicant;
 use Filament\Actions\Action;
@@ -66,8 +67,10 @@ public static function shouldRegisterNavigation(): bool
     {
         return $schema
             ->components([
-                TextInput::make('applicant_code')
-                    ->required(),
+              TextInput::make('applicant_code')
+    ->disabled()
+    ->dehydrated()
+    ->default(fn() => Applicant::generateApplicantCode()),
                 TextInput::make('applicant_name')
                     ->required(),
                 TextInput::make('position')
@@ -81,12 +84,7 @@ public static function shouldRegisterNavigation(): bool
 
                 Select::make('job_role')
                     ->label('Job Role')
-                    ->options([
-                        'manager'         => 'Manager',
-                        'executive'       => 'Executive',
-                        'intern'          => 'Intern',
-                        'channel_partner' => 'Channel Partner',
-                    ])
+                    ->options(UserRole::class   )
                     ->required()
                     ->native(false),
 

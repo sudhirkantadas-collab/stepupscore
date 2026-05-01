@@ -16,6 +16,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
     case EXECUTIVE       = 'executive';
     case CHANNEL_PARTNER = 'channel_partner'; 
      case PARTNER = 'partner'; 
+     case TELECALLER = 'telecaller';
 
     public function getColor(): string
     {
@@ -26,6 +27,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
             self::EXECUTIVE       => 'warning',
             self::CHANNEL_PARTNER => 'danger',
             self::PARTNER => 'success',
+            self::TELECALLER => 'secondary',
         };
     }
 
@@ -38,6 +40,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
             self::EXECUTIVE       => Heroicon::User,
             self::CHANNEL_PARTNER => Heroicon::HandThumbUp,
             self::PARTNER => Heroicon::HandThumbUp,
+            self::TELECALLER => Heroicon::Phone,
         };
     }
 
@@ -50,6 +53,7 @@ enum Designation: string implements HasColor, HasIcon, HasLabel
             self::EXECUTIVE       => 'Executive',
             self::CHANNEL_PARTNER => 'Channel Partner', // ✅ double n
             self::PARTNER => 'Partner', // ✅ double n
+            self::TELECALLER => 'Telecaller',
         };
     }
 }

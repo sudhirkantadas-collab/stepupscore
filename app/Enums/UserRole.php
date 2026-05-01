@@ -15,6 +15,8 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
     case HR = 'hr';
     case EXECUTIVE = 'executive';
     case PARTNER = 'partner';
+    case TELECALLER = 'telecaller';
+
 
     public function getColor(): string
     {
@@ -24,6 +26,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::HR => 'success',
             self::EXECUTIVE => 'info',
             self::PARTNER => 'warning',
+            self::TELECALLER => 'secondary',
         };
     }
 
@@ -35,6 +38,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::HR => Heroicon::User,
             self::EXECUTIVE => Heroicon::User,
             self::PARTNER => Heroicon::User,
+            self::TELECALLER => Heroicon::User,
         };
     }
 
@@ -46,6 +50,7 @@ enum UserRole: string implements HasColor, HasIcon, HasLabel
             self::HR => 'HR',
             self::EXECUTIVE => 'Executive',
             self::PARTNER => 'Partner',
+            self::TELECALLER => 'Telecaller',
         };
     }
 }

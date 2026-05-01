@@ -19,13 +19,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
+
 class ConsumerResource extends Resource
 {
     protected static ?string $model = Consumer::class;
 
     protected static string|UnitEnum|null $navigationGroup = 'Customer Management';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::UserGroup;
+    // protected static string|BackedEnum|null $navigationIcon = Heroicon::UserGroup;
 
     protected static ?string $navigationLabel = 'Customer Details';
 

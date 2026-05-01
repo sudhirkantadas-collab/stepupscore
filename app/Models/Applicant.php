@@ -70,6 +70,13 @@ class Applicant extends Model
 
     protected static function booted(): void
     {
+        // ✅ Auto-generate applicant_code before creating
+        static::creating(function (Applicant $applicant): void {
+            if (empty($applicant->applicant_code)) {
+                $applicant->applicant_code = static::generateApplicantCode();
+            }
+        });
+
         static::updated(function (Applicant $applicant) {
             if (! $applicant->wasChanged('status')) {
                 return;
@@ -94,6 +101,17 @@ class Applicant extends Model
     | Methods
     |--------------------------------------------------------------------------
     */
+
+    public static function generateApplicantCode(): string
+    {
+        $latest = static::withTrashed()  // include soft-deleted so codes never repeat
+            ->lockForUpdate()            // prevent race condition on concurrent inserts
+            ->max('id') ?? 0;
+
+        $next = $latest + 1;
+
+        return 'SSA-' . str_pad($next, 4, '0', STR_PAD_LEFT);
+    }
 
     public function createEmployee(): Employee
     {
@@ -147,7 +165,7 @@ class Applicant extends Model
             'state'          => $this->state,
             'city'           => $this->city,
             'address'        => $this->address,
-            'user_role' => UserRole::tryFrom($this->job_role) ?? UserRole::EXECUTIVE,
+            'user_role'      => UserRole::tryFrom($this->job_role) ?? UserRole::EXECUTIVE,
             'password'       => bcrypt('Welcome@123'),
         ]);
     }
