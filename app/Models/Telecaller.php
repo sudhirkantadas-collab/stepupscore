@@ -16,7 +16,8 @@ class Telecaller extends Model
     'gender',
     'occupation',
     'annual_income',
-    'status',           // add this
+    'status',           
+     'partner_id', 
     'employee_code',
     'created_by',
 ];
@@ -35,5 +36,9 @@ class Telecaller extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+        public function partner()
+    {
+        return $this->belongsTo(User::class, 'partner_id'); 
     }
 }

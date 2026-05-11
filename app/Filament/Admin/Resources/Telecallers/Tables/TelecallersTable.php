@@ -15,9 +15,15 @@ class TelecallersTable
         return $table
             ->columns([
                 TextColumn::make('employee_code')
-                    ->label('Employee Code')
+                    ->label('Caller ID')
                     ->searchable()
                     ->sortable(),
+                      TextColumn::make('partner.full_name')  
+                    ->label('Partner')
+                    ->default('—')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
 
                 TextColumn::make('customer_name')
                     ->label('Customer Name')
@@ -55,6 +61,8 @@ class TelecallersTable
                     ->money('INR')
                     ->sortable()
                     ->toggleable(),
+
+              
 
                 TextColumn::make('status')
                     ->label('Status')

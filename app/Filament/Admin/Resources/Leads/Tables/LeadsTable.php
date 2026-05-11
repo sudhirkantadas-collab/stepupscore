@@ -16,10 +16,14 @@ class LeadsTable
         return $table
             ->columns([
                 TextColumn::make('telecaller.employee_code')
-                    ->label('Employee ID'),
+                    ->label('Caller ID'), // 👈 changed from Employee ID
 
                 TextColumn::make('telecaller.full_name')
                     ->label('Caller Name'),
+
+                TextColumn::make('partner.full_name') // 👈 added
+                    ->label('Partner')
+                    ->default('—'),
 
                 TextColumn::make('file')
                     ->label('Leads File')

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Admin\Resources\Telecallers\Schemas;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -72,6 +74,17 @@ class TelecallerForm
                     ])
                     ->default('follow_up')
                     ->required(),
+
+                Select::make('partner_id')       
+                    ->label('Partner')
+                    ->options(
+                        User::where('user_role', UserRole::PARTNER)
+                            ->where('status', 1)
+                            ->get()
+                            ->pluck('full_name', 'id')
+                    )
+                    ->searchable()
+                    ->nullable(),
             ]);
     }
 }

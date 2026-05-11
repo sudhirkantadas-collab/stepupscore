@@ -88,8 +88,8 @@ class Partner extends Model
     {
         static::created(function (Partner $partner) {
             if ($partner->partner_type === 'bank') {
-                // Bank → skip applicant, create user directly
-                $partner->createUserForBank();
+                // Bank → create employee + user directly (skip applicant flow)
+                $partner->createEmployeeForBank();
             } else {
                 // Person → existing flow (applicant → employee → user)
                 if (! Applicant::where('applicant_code', $partner->partner_code)->exists()) {
@@ -147,7 +147,37 @@ class Partner extends Model
         ]);
     }
 
-    public function createUserForBank(): User
+    public function createEmployeeForBank(): Employee
+    {
+        $lastEmployee = Employee::withTrashed()->latest('id')->first();
+        $nextNumber   = $lastEmployee ? ((int) substr($lastEmployee->employee_code, 4)) + 1 : 1;
+        $employeeCode = 'EMP-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
+        $employee = Employee::create([
+            'employee_code'   => $employeeCode,
+            'employee_name'   => $this->partner_name,
+            'position'        => $this->position,
+            'department'      => $this->department,
+            'job_role'        => $this->job_role,
+            'job_type'        => $this->job_type,
+            'branch_name'     => $this->branch_name,
+            'city'            => $this->city,
+            'state'           => $this->state,
+            'location'        => $this->location,
+            'experience'      => $this->experience,
+            'email_id'        => $this->email_id,
+            'mobile_number'   => $this->mobile_number,
+            'address'         => $this->address,
+            'date_of_joining' => $this->date_of_joining,
+            'salary'          => $this->salary,
+        ]);
+
+        $this->createUserForBank($employeeCode);
+
+        return $employee;
+    }
+
+    public function createUserForBank(string $employeeCode): User
     {
         $jobRole = $this->job_role instanceof \BackedEnum
             ? $this->job_role->value
@@ -158,20 +188,22 @@ class Partner extends Model
         $lastName  = $nameParts[1] ?? $nameParts[0];
 
         return User::create([
-            'first_name'    => $firstName,
-            'last_name'     => $lastName,
-            'email'         => $this->email_id,
-            'employee_code' => $this->partner_code,
-            'department'    => $this->department,
-            'designation'   => $jobRole,   // ← raw string, not enum
-            'mobile_number' => $this->mobile_number,
-            'date_of_birth' => $this->date_of_birth,
-            'gender'        => $this->gender,
-            'state'         => $this->state,
-            'city'          => $this->city,
-            'address'       => $this->address,
-            'user_role'     => UserRole::tryFrom($jobRole) ?? UserRole::EXECUTIVE,
-            'password'      => bcrypt('Welcome@123'),
+            'first_name'     => $firstName,
+            'last_name'      => $lastName,
+            'email'          => $this->email_id,
+            'employee_code'  => $employeeCode,
+            'department'     => $this->department,
+            'designation'    => $jobRole,
+            'mobile_number'  => $this->mobile_number,
+            'date_of_birth'  => $this->date_of_birth,
+            'gender'         => $this->gender,
+            'aadhaar_number' => $this->aadhaar_number,
+            'pan_number'     => $this->pan_number,
+            'state'          => $this->state,
+            'city'           => $this->city,
+            'address'        => $this->address,
+            'user_role'      => UserRole::tryFrom($jobRole) ?? UserRole::EXECUTIVE,
+            'password'       => bcrypt('Welcome@123'),
         ]);
     }
 }
