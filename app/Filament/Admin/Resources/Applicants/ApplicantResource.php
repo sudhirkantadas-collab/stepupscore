@@ -8,6 +8,9 @@ use App\Enums\Gender;
 use App\Enums\NavigationGroup;
 use App\Enums\UserRole;
 use App\Filament\Admin\Resources\Applicants\Pages\ManageApplicants;
+use App\Mail\AppointmentLetterMail;
+use App\Mail\JoiningLetterMail;
+use App\Mail\OfferLetterMail;
 use App\Models\Applicant;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -18,6 +21,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
@@ -28,6 +32,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use UnitEnum;
@@ -323,16 +329,23 @@ public static function shouldRegisterNavigation(): bool
                             ]),
                     ])
                     ->action(function (Applicant $record, array $data): void {
-                        $record->update([
-                            'branch_name'     => $data['branch_name'],
-                            'city'            => $data['city'],
-                            'state'           => $data['state'],
-                            'location'        => $data['location'],
-                            'date_of_joining' => $data['date_of_joining'] ?? null,
-                            'salary'          => $data['salary'] ?? null,
-                            'status'          => ApplicantStatus::OFFERED,
-                        ]);
-                    }),
+    $record->update([
+        'branch_name'     => $data['branch_name'],
+        'city'            => $data['city'],
+        'state'           => $data['state'],
+        'location'        => $data['location'],
+        'date_of_joining' => $data['date_of_joining'] ?? null,
+        'salary'          => $data['salary'] ?? null,
+        'status'          => ApplicantStatus::OFFERED,
+    ]);
+
+    Mail::to($record->email_id)->send(new OfferLetterMail($record));
+
+    Notification::make()
+        ->title('Offer letter sent to ' . $record->email_id)
+        ->success()
+        ->send();
+}),
 
                 Action::make('offer_accepted')
                     ->authorize(fn(Applicant $record) => auth()->user()->can('offerAccepted', $record)) // 👈 here
@@ -370,11 +383,16 @@ public static function shouldRegisterNavigation(): bool
                     ->label('Send Joining Letter')
                     ->requiresConfirmation()
                     ->modalDescription('Are you sure you\'d like to send the joining letter? This cannot be undone.')
-                    ->action(function (Applicant $record): void {
-                        $record->update([
-                            'status' => ApplicantStatus::JOINING_LETTER_SENT,
-                        ]);
-                    }),
+               ->action(function (Applicant $record): void {
+    $record->update(['status' => ApplicantStatus::JOINING_LETTER_SENT]);
+
+    Mail::to($record->email_id)->send(new JoiningLetterMail($record));
+
+    Notification::make()
+        ->title('Joining letter sent to ' . $record->email_id)
+        ->success()
+        ->send();
+}),
 
                 Action::make('send_appointment_letter')
                     ->authorize(fn(Applicant $record) => auth()->user()->can('sendAppointmentLetter', $record)) // 👈 here
@@ -418,20 +436,27 @@ public static function shouldRegisterNavigation(): bool
                                     ->helperText(fn(?string $state): ?string => $state !== null ? Str::ucwords(Number::spell((int) $state, 'en-IN')) : null),
                             ]),
                     ])
-                    ->action(function (Applicant $record, array $data): void {
-                        $record->update([
-                            'branch_name'     => $data['branch_name'],
-                            'city'            => $data['city'],
-                            'state'           => $data['state'],
-                            'location'        => $data['location'],
-                            'date_of_joining' => $data['date_of_joining'] ?? null,
-                            'salary'          => $data['salary'] ?? null,
-                            'status'          => ApplicantStatus::APPOINTMENT_LETTER_SENT,
-                        ]);
-                    }),
-            ]),
-        ], position: RecordActionsPosition::BeforeColumns);
-}
+                 ->action(function (Applicant $record, array $data): void {
+    $record->update([
+        'branch_name'     => $data['branch_name'],
+        'city'            => $data['city'],
+        'state'           => $data['state'],
+        'location'        => $data['location'],
+        'date_of_joining' => $data['date_of_joining'] ?? null,
+        'salary'          => $data['salary'] ?? null,
+        'status'          => ApplicantStatus::APPOINTMENT_LETTER_SENT,
+    ]);
+
+    Mail::to($record->email_id)->send(new AppointmentLetterMail($record));
+
+    Notification::make()
+        ->title('Appointment letter sent to ' . $record->email_id)
+        ->success()
+        ->send();
+}),
+                                    ]),
+                                ], position: RecordActionsPosition::BeforeColumns);
+                        }
 
     public static function getPages(): array
     {

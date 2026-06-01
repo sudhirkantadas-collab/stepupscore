@@ -144,29 +144,81 @@ class Applicant extends Model
         return $employee;
     }
 
-    public function createUser(string $employeeCode): User
-    {
-        $nameParts = explode(' ', trim($this->applicant_name), 2);
-        $firstName = $nameParts[0];
-        $lastName  = $nameParts[1] ?? $nameParts[0];
+    // public function createUser(string $employeeCode): User
+    // {
+    //     $nameParts = explode(' ', trim($this->applicant_name), 2);
+    //     $firstName = $nameParts[0];
+    //     $lastName  = $nameParts[1] ?? $nameParts[0];
 
-        return User::create([
-            'first_name'     => $firstName,
-            'last_name'      => $lastName,
-            'email'          => $this->email_id,
-            'employee_code'  => $employeeCode,
-            'department'     => $this->department,
-            'designation'    => $this->job_role,
-            'mobile_number'  => $this->mobile_number,
-            'date_of_birth'  => $this->date_of_birth,
-            'gender'         => $this->gender,
-            'aadhaar_number' => $this->aadhaar_number,
-            'pan_number'     => $this->pan_number,
-            'state'          => $this->state,
-            'city'           => $this->city,
-            'address'        => $this->address,
-            'user_role'      => UserRole::tryFrom($this->job_role) ?? UserRole::EXECUTIVE,
-            'password'       => bcrypt('Welcome@123'),
-        ]);
-    }
+    //     return User::create([
+    //         'first_name'     => $firstName,
+    //         'last_name'      => $lastName,
+    //         'email'          => $this->email_id,
+    //         'employee_code'  => $employeeCode,
+    //         'department'     => $this->department,
+    //         'designation'    => $this->job_role,
+    //         'mobile_number'  => $this->mobile_number,
+    //         'date_of_birth'  => $this->date_of_birth,
+    //         'gender'         => $this->gender,
+    //         'aadhaar_number' => $this->aadhaar_number,
+    //         'pan_number'     => $this->pan_number,
+    //         'state'          => $this->state,
+    //         'city'           => $this->city,
+    //         'address'        => $this->address,
+    //         'user_role'      => UserRole::tryFrom($this->job_role) ?? UserRole::EXECUTIVE,
+    //         'password'       => bcrypt('Welcome@123'),
+    //     ]);
+    // }
+    public function createUser(string $employeeCode): User
+{
+    $nameParts = explode(' ', trim($this->applicant_name), 2);
+    $firstName = $nameParts[0];
+    $lastName  = $nameParts[1] ?? $nameParts[0];
+
+    // Safely resolve job_role string value
+    $jobRoleValue = is_string($this->job_role)
+        ? $this->job_role
+        : $this->job_role->value;
+
+    // Safely resolve department string value
+    $departmentValue = is_string($this->department)
+        ? $this->department
+        : $this->department->value;
+
+    return User::create([
+        'first_name'     => $firstName,
+        'last_name'      => $lastName,
+        'email'          => $this->email_id,
+        'employee_code'  => $employeeCode,
+        'department'     => \App\Enums\Department::tryFrom($departmentValue),
+        'designation'    => $this->mapJobRoleToDesignation($jobRoleValue),
+        'mobile_number'  => $this->mobile_number,
+        'date_of_birth'  => $this->date_of_birth,
+        'gender'         => $this->gender,
+        'aadhaar_number' => $this->aadhaar_number,
+        'pan_number'     => $this->pan_number,
+        'state'          => $this->state,
+        'city'           => $this->city,
+        'address'        => $this->address,
+        'user_role'      => UserRole::tryFrom($jobRoleValue) ?? UserRole::EXECUTIVE,
+        'password'       => bcrypt('Welcome@123'),
+    ]);
+}
+
+private function mapJobRoleToDesignation(string $value): ?\App\Enums\Designation
+{
+    return match ($value) {
+        'admin'           => \App\Enums\Designation::HUMAN_RESOURCES,
+        'hr'              => \App\Enums\Designation::HUMAN_RESOURCES,
+        'banker'          => \App\Enums\Designation::EXECUTIVE,
+        'manager'         => \App\Enums\Designation::MANAGER,
+        'business_head'   => \App\Enums\Designation::BUSINESS_HEAD,
+        'human_resources' => \App\Enums\Designation::HUMAN_RESOURCES,
+        'executive'       => \App\Enums\Designation::EXECUTIVE,
+        'channel_partner' => \App\Enums\Designation::CHANNEL_PARTNER,
+        'partner'         => \App\Enums\Designation::PARTNER,
+        'telecaller'      => \App\Enums\Designation::TELECALLER,
+        default           => null,
+    };
+}
 }

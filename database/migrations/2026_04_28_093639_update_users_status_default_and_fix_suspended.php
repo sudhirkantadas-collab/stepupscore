@@ -8,24 +8,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
-        // Fix any existing SUSPENDED records (old value 0 → new value 2)
-        DB::table('users')->where('status', 0)->update(['status' => 2]);
+  public function up(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->tinyInteger('status')
+              ->default(UserStatus::ACTIVE->value) // 1 = Active
+              ->change();
+    });
+}
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->tinyInteger('status')
-                  ->default(UserStatus::INACTIVE->value) // 0 = Inactive
-                  ->change();
-        });
-    }
-
-    public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            $table->tinyInteger('status')
-                  ->default(UserStatus::ACTIVE->value)
-                  ->change();
-        });
-    }
+public function down(): void
+{
+    Schema::table('users', function (Blueprint $table) {
+        $table->tinyInteger('status')
+              ->default(UserStatus::INACTIVE->value) // 0 = Inactive
+              ->change();
+    });
+}
 };

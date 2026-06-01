@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash; // ✅ Use facade, not bare Hash
 use Mattiverse\Userstamps\Traits\Userstamps;
 
 class User extends Authenticatable implements HasName
@@ -35,17 +36,43 @@ class User extends Authenticatable implements HasName
         'state',
         'city',
         'address',
-        'status', // ✅ Added — required for activate/suspend actions to work
+        'status',
+        'otp',
+        'otp_expires_at',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'otp',           // ✅ Never expose hashed OTP in API responses / serialization
     ];
 
     protected $appends = [
         'full_name',
     ];
+
+    // ──────────────────────────────────────────
+    // Casts
+    // ──────────────────────────────────────────
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password'          => 'hashed',
+            'date_of_birth'     => 'datetime',
+            'otp_expires_at'    => 'datetime',   // ✅ Moved here with other datetimes
+            'user_role'         => UserRole::class,
+            'department'        => Department::class,
+            'designation'       => Designation::class,
+            'gender'            => Gender::class,
+            'status'            => UserStatus::class,
+        ];
+    }
+
+    // ──────────────────────────────────────────
+    // Accessors
+    // ──────────────────────────────────────────
 
     public function getFullNameAttribute(): string
     {
@@ -112,24 +139,36 @@ class User extends Authenticatable implements HasName
 
     public function canLogin(): bool
     {
-        return $this->status->canLogin(); // delegates to UserStatus enum
+        return $this->status->canLogin();
     }
 
     // ──────────────────────────────────────────
-    // Casts
+    // OTP Helpers
     // ──────────────────────────────────────────
 
-    protected function casts(): array
+    public function generateOtp(): string
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'date_of_birth'     => 'datetime',
-            'user_role'         => UserRole::class,
-            'department'        => Department::class,
-            'designation'       => Designation::class,
-            'gender'            => Gender::class,
-            'status'            => UserStatus::class,
-        ];
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $this->update([
+            'otp'            => Hash::make($otp), // ✅ Hash facade, consistent with isOtpValid
+            'otp_expires_at' => now()->addMinutes(10),
+        ]);
+
+        return $otp;
+    }
+
+    public function isOtpValid(string $otp): bool
+    {
+        return $this->otp_expires_at?->isFuture()
+            && Hash::check($otp, $this->otp);
+    }
+
+    public function clearOtp(): void
+    {
+        $this->update([
+            'otp'            => null,
+            'otp_expires_at' => null,
+        ]);
     }
 }

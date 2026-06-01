@@ -19,7 +19,7 @@ class ManageUsers extends ManageRecords
                 ->label('Add User')
                 ->mutateDataUsing(function (array $data): array {
                     $data['password'] = bcrypt('password');
-                    unset($data['status']); // ✅ DB default kicks in → INACTIVE (0)
+                    // unset($data['status']); // ✅ DB default kicks in → INACTIVE (0)
 
                     return $data;
                 }),

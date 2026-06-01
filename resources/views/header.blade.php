@@ -148,11 +148,12 @@ ul li:hover > ul li ul  {
 
         {{-- <li><a href="#" title="">Customer</a></li>
         <li><a href="#" title="">Executive</a></li> --}}
-        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Channel Partner</a></li>
+<li><a href="{{ route('filament.admin.auth.partner-login') }}" title="">Channel Partner</a></li>       
+ {{-- <li><a href="{{ route('filament.admin.auth.login') }}" title="">Channel Partner</a></li> --}}
 
         <li><a href="{{ route('filament.admin.auth.login') }}" title="">Customer</a></li>
 
-        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Executive</a></li>
+        <li><a href="{{ route('filament.admin.auth.login') }}" title="">Employee</a></li>
 
         <li><a href="{{ route('filament.admin.auth.login') }}" title="">Admin</a></li>
     </ul>

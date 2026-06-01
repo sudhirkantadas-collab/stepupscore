@@ -19,7 +19,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Octopy\Filament\Palette\PaletteSwitcherPlugin;
-
+use App\Filament\Admin\Pages\Auth\Profile;
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -32,8 +32,11 @@ class AdminPanelProvider extends PanelProvider
             // ->register()
             // ->resetPassword()
             // ->emailVerification()
-
-            ->profile(isSimple: false)
+// ✅ Keep pages() clean
+->pages([
+    Dashboard::class,
+])
+           ->profile(Profile::class, isSimple: false)
             ->colors([
                 'primary' => Color::Green,
             ])

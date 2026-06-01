@@ -167,7 +167,62 @@
             border-radius: 50%;
             padding: 15px;
         }
-    </style>
+    
+       .proposer-section{
+        display:flex;
+        align-items:center;
+        gap:20px;
+        margin-top:15px;
+         }
+
+     .proposer-label{
+        min-width:100px;
+         font-weight:bold;
+       }
+
+       .checkbox-group{
+        display:flex;
+        gap:20px;
+        flex-wrap:wrap;
+     }
+
+      .checkbox-group label{
+        display:flex;
+        align-items:center;
+        gap:5px;
+     }
+     .consent-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.consent-checkbox input[type="checkbox"] {
+    margin-top: 5px;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.consent-checkbox p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #555;
+    text-align: justify;
+}
+
+.terms-link {
+    color: #00c9a7;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+</style>
     <section class="custom-banner">
         <div class="custom-banner-container">
 
@@ -189,63 +244,149 @@
             <!-- Right Form -->
             <div class="custom-banner-form">
                 <h2>Submit Your Details</h2>
-                <form action="#" method="post" enctype="multipart/form-data">
+              {{-- Replace your existing <form> block with this --}}
 
-                    <div class="form-row">
-                        <div class="form-group">
+@if(session('success'))
+    <div class="alert alert-success" style="background:#d4edda; color:#155724; padding:12px 18px; border-radius:8px; margin-bottom:15px;">
+        {{ session('success') }}
+    </div>
+@endif
 
-                            <input type="text" id="name" name="name" required placeholder="Name">
-                        </div>
-                        <!--<div class="form-group">-->
-                        <!--  <input type="date" id="dob" name="dob" required placeholder="DOB">-->
-                        <!--</div>-->
+@if($errors->any())
+    <div class="alert alert-danger" style="background:#f8d7da; color:#721c24; padding:12px 18px; border-radius:8px; margin-bottom:15px;">
+        <ul style="margin:0; padding-left:18px;">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-                        <div class="form-group">
-                            <input type="text" class="form-control" placeholder="Date of Birth"
-                                onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
-                        </div>
-                    </div>
+<form action="{{ route('credit.submit') }}" method="POST" enctype="multipart/form-data">
+    @csrf
 
-                    <div class="form-row">
-                        <div class="form-group">
+    <div class="form-row">
+        <div class="form-group">
+            <input type="text" id="name" name="name"  placeholder="Name"
+                value="{{ old('name') }}">
+        </div>
 
-                            <input type="text" id="pan" name="pan" required placeholder="PAN Number">
-                        </div>
-                        <div class="form-group">
-                            <input type="tel" id="mobile" name="mobile" placeholder="Phone Number" required
-                                pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric">
+        <div class="form-group">
+            <input type="text" name="date_of_birth" placeholder="Date of Birth"
+                value="{{ old('date_of_birth') }}"
+                onfocus="this.type='date'"
+                onblur="if(!this.value)this.type='text'">
+        </div>
+    </div>
 
-                        </div>
-                    </div>
+    <div class="form-row">
+        <div class="form-group">
+            <input type="text" id="pan" name="pan_number" placeholder="PAN Number"
+                value="{{ old('pan_number') }}" style="text-transform:uppercase">
+        </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
+        <div class="form-group">
+            <input type="tel" id="mobile" name="mobile" placeholder="Phone Number" 
+                pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric"
+                value="{{ old('mobile') }}">
+        </div>
+    </div>
 
-                            <input type="email" id="email" name="email" required placeholder="Mail id">
-                        </div>
-                        <div class="form-group">
+    <div class="form-row">
+        <div class="form-group">
+            <input type="email" id="email" name="email"  placeholder="Mail id"
+                value="{{ old('email') }}">
+        </div>
 
-                            <input type="email" id="email" name="address" required placeholder="Addres Details">
-                        </div>
-                    </div>
+        <div class="form-group">
+            <input type="text" id="address" name="address"  placeholder="Address Details"
+                value="{{ old('address') }}">
+        </div>
+    </div>
 
-                    <h3 class="text-center mt-3 mb-3">OR</h3>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="file" id="report" name="report" accept=".pdf" required>
-                            <small>(Upload TU CIBIL Report Only)</small>
-                        </div>
-                    </div>
-                    <button type="submit" class="custom-btn">SUBMIT</button>
-                </form>
+    {{-- Proposer Section (Manual Entry) --}}
+    <div class="form-row proposer-section">
+        <label class="proposer-label">Proposer</label>
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="phoneCheck" name="proposer_type" value="phone"
+                    {{ old('proposer_type') === 'phone' ? 'checked' : '' }}> Phone Number
+            </label>
+            <label>
+                <input type="checkbox" id="emailCheck" name="proposer_type" value="email"
+                    {{ old('proposer_type') === 'email' ? 'checked' : '' }}> Mail ID
+            </label>
+            <label>
+                <input type="checkbox" id="nrCheck" name="proposer_type" value="nr"
+                    {{ old('proposer_type') === 'nr' ? 'checked' : '' }}> NR
+            </label>
+        </div>
+    </div>
 
-                <!-- Consent Note -->
-                <p class="consent">
-                    You hereby consent to <strong>StepUp Score</strong> being appointed as your authorised
-                    representative to receive your Credit Information from CIBIL for the purpose of Credit Risk
-                    Assessment. You hereby agree to the
-                    <a href="terms1.php" class="terms-link">Terms & Conditions</a>.
-                </p>
+    <div class="form-row" id="dynamicField"
+        style="display:{{ in_array(old('proposer_type'), ['phone','email']) ? 'block' : 'none' }};">
+        <div class="form-group" style="width:100%;">
+            <input type="text" id="dynamicInput" name="proposer_value"
+                placeholder="{{ old('proposer_type') === 'email' ? 'Enter Mail ID' : 'Enter Phone Number' }}"
+                value="{{ old('proposer_value') }}">
+        </div>
+    </div>
+
+    <h3 class="text-center mt-3 mb-3">OR</h3>
+
+    <div class="form-row">
+        <div class="form-group">
+            <input type="file" id="report" name="report" accept=".pdf">
+            <small>(Upload TU CIBIL Report Only)</small>
+        </div>
+    </div>
+
+    {{-- Bottom Proposer Section (for file upload) --}}
+    <div class="form-row proposer-section">
+        <label class="proposer-label">Proposer</label>
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="bottomPhoneCheck" name="report_proposer_type" value="phone"
+                    {{ old('report_proposer_type') === 'phone' ? 'checked' : '' }}> Phone Number
+            </label>
+            <label>
+                <input type="checkbox" id="bottomEmailCheck" name="report_proposer_type" value="email"
+                    {{ old('report_proposer_type') === 'email' ? 'checked' : '' }}> Mail ID
+            </label>
+            <label>
+                <input type="checkbox" id="bottomNrCheck" name="report_proposer_type" value="nr"
+                    {{ old('report_proposer_type') === 'nr' ? 'checked' : '' }}> NR
+            </label>
+        </div>
+    </div>
+
+    <div class="form-row" id="bottomDynamicField"
+        style="display:{{ in_array(old('report_proposer_type'), ['phone','email']) ? 'block' : 'none' }};">
+        <div class="form-group" style="width:100%;">
+            <input type="text" id="bottomDynamicInput" name="report_proposer_value"
+                placeholder="{{ old('report_proposer_type') === 'email' ? 'Enter Mail ID' : 'Enter Phone Number' }}"
+                value="{{ old('report_proposer_value') }}">
+        </div>
+    </div>
+
+         <!-- Consent Note -->
+       <div class="consent-checkbox">
+    <input type="checkbox" name="consent" id="consent" required>
+
+    <p>
+        You hereby consent to <strong>StepUp Score</strong> being appointed as your authorised
+        representative to receive your Credit Information from CIBIL for the purpose of Credit Risk
+        Assessment. You hereby agree to the
+        <a href="terms1.php" class="terms-link">Terms & Conditions</a>.
+    </p>
+</div>
+    <button type="submit" class="custom-btn">SUBMIT</button>
+</form>
+
+
+
+
+       
             </div>
         </div>
 
@@ -835,4 +976,100 @@
             this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
         });
     </script>
+    <script>
+    const phoneCheck = document.getElementById("phoneCheck");
+    const emailCheck = document.getElementById("emailCheck");
+    const nrCheck = document.getElementById("nrCheck");
+
+    const dynamicField = document.getElementById("dynamicField");
+    const dynamicInput = document.getElementById("dynamicInput");
+
+    function resetChecks(current) {
+        [phoneCheck, emailCheck, nrCheck].forEach(check => {
+            if(check !== current){
+                check.checked = false;
+            }
+        });
+    }
+
+    phoneCheck.addEventListener("change", function () {
+        resetChecks(this);
+
+        if(this.checked){
+            dynamicField.style.display = "block";
+            dynamicInput.type = "tel";
+            dynamicInput.placeholder = "Enter Phone Number";
+        } else {
+            dynamicField.style.display = "none";
+        }
+    });
+
+    emailCheck.addEventListener("change", function () {
+        resetChecks(this);
+
+        if(this.checked){
+            dynamicField.style.display = "block";
+            dynamicInput.type = "email";
+            dynamicInput.placeholder = "Enter Mail ID";
+        } else {
+            dynamicField.style.display = "none";
+        }
+    });
+
+    nrCheck.addEventListener("change", function () {
+        resetChecks(this);
+
+        if(this.checked){
+            dynamicField.style.display = "none";
+        }
+    });
+</script>
+<script>
+    const bottomPhoneCheck = document.getElementById("bottomPhoneCheck");
+    const bottomEmailCheck = document.getElementById("bottomEmailCheck");
+    const bottomNrCheck = document.getElementById("bottomNrCheck");
+
+    const bottomDynamicField = document.getElementById("bottomDynamicField");
+    const bottomDynamicInput = document.getElementById("bottomDynamicInput");
+
+    function resetBottomChecks(current) {
+        [bottomPhoneCheck, bottomEmailCheck, bottomNrCheck].forEach(check => {
+            if(check !== current){
+                check.checked = false;
+            }
+        });
+    }
+
+    bottomPhoneCheck.addEventListener("change", function () {
+        resetBottomChecks(this);
+
+        if(this.checked){
+            bottomDynamicField.style.display = "block";
+            bottomDynamicInput.type = "tel";
+            bottomDynamicInput.placeholder = "Enter Phone Number";
+        } else {
+            bottomDynamicField.style.display = "none";
+        }
+    });
+
+    bottomEmailCheck.addEventListener("change", function () {
+        resetBottomChecks(this);
+
+        if(this.checked){
+            bottomDynamicField.style.display = "block";
+            bottomDynamicInput.type = "email";
+            bottomDynamicInput.placeholder = "Enter Mail ID";
+        } else {
+            bottomDynamicField.style.display = "none";
+        }
+    });
+
+    bottomNrCheck.addEventListener("change", function () {
+        resetBottomChecks(this);
+
+        if(this.checked){
+            bottomDynamicField.style.display = "none";
+        }
+    });
+</script>
 @endsection
